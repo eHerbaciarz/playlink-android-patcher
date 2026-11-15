@@ -1,0 +1,5 @@
+Third-party components shipped in the binary package:
+- runtime\  Eclipse Temurin JRE 21 (GPLv2 with Classpath Exception) - see runtime\legal\
+- tools\apktool.jar  Apktool 2.10.0 (Apache License 2.0) - Apktool-LICENSE.txt
+- tools\uber-apk-signer.jar  uber-apk-signer 1.3.0 (Apache License 2.0) - uber-apk-signer-LICENSE.txt
+- libmkal.so (embedded in PlayLinkPatcher.exe) contains dlmalloc 2.8.6 by Doug Lea, public domain (CC0)
