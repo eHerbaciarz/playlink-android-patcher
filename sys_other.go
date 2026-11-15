@@ -2,10 +2,36 @@
 
 package main
 
-import "os/exec"
+import (
+	"os"
+	"os/exec"
+	"strings"
+)
 
 const isWindows = false
 
 func setupConsole()            {}
 func hideWindow(cmd *exec.Cmd) {}
-func pickFolderGUI() string    { return "" }
+
+// pickFolderGUI uses zenity or kdialog when a desktop session is available.
+func pickFolderGUI() string {
+	if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") == "" {
+		return ""
+	}
+	title := "Wybierz folder z plikami APK gier PlayLink"
+	tries := [][]string{
+		{"zenity", "--file-selection", "--directory", "--title=" + title},
+		{"kdialog", "--getexistingdirectory", ".", "--title", title},
+	}
+	for _, t := range tries {
+		if _, err := exec.LookPath(t[0]); err != nil {
+			continue
+		}
+		out, err := exec.Command(t[0], t[1:]...).Output()
+		if err != nil {
+			return "" // cancelled
+		}
+		return strings.TrimSpace(string(out))
+	}
+	return ""
+}

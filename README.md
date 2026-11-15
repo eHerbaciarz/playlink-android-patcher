@@ -22,6 +22,16 @@ install and run on Android 15/16. This repository **contains no game files** —
 
 Nie trzeba instalować Pythona ani Javy — przenośna Java jest w paczce.
 
+## Jak używać (Linux x86_64)
+
+```sh
+tar xzf PlayLinkPatcher-linux-x64.tar.gz
+cd playlink-patcher-linux
+./playlink-patcher ~/Pobrane/playlink     # albo bez argumentu: okno wyboru (zenity/kdialog) lub pytanie o ścieżkę
+```
+
+Dalej tak samo jak na Windows: lista gier, potwierdzenie `T`, oryginały w `oryginalne_apk/`.
+
 ## Co jest poprawiane
 
 | Problem | Objaw | Poprawka |
@@ -56,7 +66,7 @@ się uruchomić na telefonach bez obsługi 32-bit — tego nie da się naprawić
 Wymagania: Go 1.22+, a do przebudowy `libmkal.so` także clang + lld.
 
 ```sh
-./build.sh          # buduje dist/PlayLinkPatcher-win64.zip (pobiera JRE, apktool, uber-apk-signer)
+./build.sh          # buduje dist/PlayLinkPatcher-win64.zip i dist/PlayLinkPatcher-linux-x64.tar.gz
 ./native/mkalloc/build.sh   # opcjonalnie: przebudowa assets/libmkal.so
 ```
 
