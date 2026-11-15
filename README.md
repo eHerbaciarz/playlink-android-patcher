@@ -63,12 +63,21 @@ się uruchomić na telefonach bez obsługi 32-bit — tego nie da się naprawić
 
 ## Budowanie ze źródeł
 
-Wymagania: Go 1.22+, a do przebudowy `libmkal.so` także clang + lld.
+Gotowe paczki buduje GitHub Actions: wystarczy wypchnąć tag, np. `git tag v1.0 && git push --tags`, a w zakładce Releases pojawi się szkic wydania z oboma archiwami.
+
+Wymagania: Go 1.24+, a do przebudowy `libmkal.so` także clang + lld.
 
 ```sh
 ./build.sh          # buduje dist/PlayLinkPatcher-win64.zip i dist/PlayLinkPatcher-linux-x64.tar.gz
 ./native/mkalloc/build.sh   # opcjonalnie: przebudowa assets/libmkal.so
 ```
+
+## Wsparcie / Support
+
+Projekt jest i zawsze będzie darmowy. Jeśli chcesz postawić mi herbatę 🍵
+This project is and will always be free. If you'd like to buy me a tea:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Herbaciarz-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/eherbaciarz)
 
 ## Licencje
 
