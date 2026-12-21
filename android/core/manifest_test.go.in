@@ -1,0 +1,25 @@
+package main
+
+import (
+    "archive/zip"
+    "io"
+    "testing"
+)
+
+func TestTarget(t *testing.T) {
+    archive, err := zip.OpenReader("sample.apk")
+    if err != nil { t.Fatal(err) }
+    defer archive.Close()
+    f, err := archive.Open("AndroidManifest.xml")
+    if err != nil { t.Fatal(err) }
+    defer f.Close()
+    b, err := io.ReadAll(f)
+    if err != nil { t.Fatal(err) }
+    before, err := parseManifest(b)
+    if err != nil || before.TargetSdk!=21 { t.Fatal(before,err) }
+    if !manifest(b) || manifest(b) { t.Fatal("expected exactly one change") }
+    after, err := parseManifest(b)
+    if err != nil || after.TargetSdk!=24 || after.Package!=before.Package || after.MinSdk!=before.MinSdk {
+        t.Fatal(after,err)
+    }
+}

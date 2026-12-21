@@ -152,7 +152,7 @@ public class Main extends Activity {
                             session.fsync(out);
                         }
                     }
-                    PendingIntent callback=PendingIntent.getActivity(this,id,new Intent(this,InstallResult.class),
+                    PendingIntent callback=PendingIntent.getBroadcast(this,id,new Intent(this,InstallResult.class),
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
                     session.commit(callback.getIntentSender());
                 }catch(Exception e){pi.abandonSession(id);throw e;}

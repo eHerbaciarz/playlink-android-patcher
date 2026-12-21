@@ -128,11 +128,7 @@ final class Engine {
                 out.putNextEntry(new ZipEntry(MARK));
                 out.write(1);
             }
-            new ApkSigner.Builder(Collections.singletonList(signer)).setInputApk(unsigned).setOutputApk(result)
-                .setMinSdkVersion(28).setV1SigningEnabled(false).setV2SigningEnabled(true)
-                .setV3SigningEnabled(false).setV4SigningEnabled(false).build().sign();
-            ApkVerifier.Result verified = new ApkVerifier.Builder(result).setMinCheckedPlatformVersion(28).build().verify();
-            if (!verified.isVerified()) throw new IOException("Podpis APK: "+verified.getErrors());
+            Signing.sign(unsigned,result,signer);
             unsigned.delete();
             tmp.delete();
             dex.delete();
