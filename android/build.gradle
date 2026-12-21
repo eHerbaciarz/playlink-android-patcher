@@ -13,6 +13,7 @@ android {
     packaging.resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/versions/**']
 }
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     assembler 'org.smali:smali:2.5.2'
     implementation 'org.smali:dexlib2:2.5.2'
     implementation 'com.android.tools.build:apksig:8.8.2'
@@ -24,3 +25,10 @@ tasks.register('assembleHelpers', JavaExec) {
     args 'assemble', '../assets/smali', '-o', 'src/main/assets/helpers.dex'
 }
 preBuild.dependsOn assembleHelpers
+
+tasks.register('assembleFixture', JavaExec) {
+    classpath = configurations.assembler
+    mainClass = 'org.jf.smali.Main'
+    args 'assemble', 'src/test/fixture', '-o', 'build/fixture.dex'
+}
+tasks.withType(Test).configureEach { dependsOn assembleFixture }
