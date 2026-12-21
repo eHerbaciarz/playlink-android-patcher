@@ -17,7 +17,7 @@ PlayLink Patcher checks each APK for known problems and applies the relevant fix
 | Platform | Download | What to open |
 |---|---|---|
 | Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
-| Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867198960/artifacts/17467465291) | The APK inside the ZIP |
+| Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50871785083/artifacts/17468083132) | The APK inside the ZIP |
 | Linux x86_64 | [Linux ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
 
 Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. All three builds start in English. Select **Polski** on the first screen to switch languages.
@@ -34,10 +34,14 @@ Sign in to GitHub with access to this repository. [GitHub Actions](https://githu
 
 ### Android
 
-1. Extract the ZIP and install the patcher APK. Keep the existing installation if Android reports a signing conflict until you have exported previous results. Removing the patcher may erase its signing key. This experimental build runs offline without root or a computer.
-2. Tap **Choose a standalone APK** to open a standalone APK, or tap a game under **Installed games** to copy it from your phone. For split installations, use the installed game so the patcher can collect all parts. The patcher cannot import a split set from `base.apk` alone or open XAPK or APKS archives.
+1. Extract the ZIP and install `PlayLinkPatcher-0.3-arm64.apk`. Choose **English** or **Polski** at the top of the screen. Keep the existing installation if Android reports a signing conflict until you have exported previous results. Removing the patcher may erase its signing key. This experimental build runs offline without root or a computer.
+2. Tap **Choose an APK file** to open a standalone APK, or tap a game under **Installed games** to copy it from your phone. For split installations, use the installed game so the patcher can collect all parts. The patcher cannot import a split set from `base.apk` alone or open XAPK or APKS archives.
 3. Tap **Patch** and wait for signature verification. Use **Save original** and **Save patched APK** to export both versions. Save each part of a split package. The patcher keeps only the last successful set.
 4. Tap **Install patched version**. If Android asks for permission to install apps from this source, grant it to the patcher, return and tap the button again. Confirm installation and check permissions such as microphone access.
+
+If an update fails, tap **Copy details** to copy the package name and installer message. A signing conflict requires a compatible signing key to update in place.
+
+The installed games list checks for known patch markers in the background. **Patch detected** means a marker was found, not that every fix is present. **Status unknown** is inconclusive. Hidden Agenda and Erica display **No patch needed** based on their package names.
 
 The signing key stays on your device. Removing the patcher or clearing its data may delete the key and prevent future in-place updates.
 
@@ -111,7 +115,7 @@ PlayLink Patcher sprawdza każdy plik APK i dobiera poprawki do wykrytych proble
 | Platforma | Pobierz | Co otworzyć |
 |---|---|---|
 | Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
-| Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867198960/artifacts/17467465291) | Plik APK z archiwum |
+| Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50871785083/artifacts/17468083132) | Plik APK z archiwum |
 | Linux x86_64 | [ZIP dla Linuksa](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` z archiwum ZIP |
 
 Wszystkie trzy wersje domyślnie uruchamiają się po angielsku. Na pierwszym ekranie wybierz **Polski**, aby zmienić język.
@@ -130,10 +134,14 @@ Zaloguj się na konto GitHub z dostępem do repozytorium. Paczki z [GitHub Actio
 
 ### Android
 
-1. Rozpakuj ZIP i zainstaluj APK patchera. Jeśli Android zgłosi konflikt podpisów, przed usunięciem poprzedniej wersji wyeksportuj wyniki. Odinstalowanie patchera może usunąć klucz podpisujący. Wersja testowa działa offline, bez roota i bez komputera.
-2. Naciśnij **Wybierz uniwersalny APK** lub wybierz grę z listy **Zainstalowane gry**. Jeśli aplikacja składa się z kilku plików APK, wybierz ją z listy, aby patcher pobrał wszystkie części. Program nie obsługuje samego `base.apk` z takiego zestawu ani archiwów XAPK i APKS.
+1. Rozpakuj ZIP i zainstaluj `PlayLinkPatcher-0.3-arm64.apk`. Wybierz **English** lub **Polski** u góry ekranu. Jeśli Android zgłosi konflikt podpisów, przed usunięciem poprzedniej wersji wyeksportuj wyniki. Odinstalowanie patchera może usunąć klucz podpisujący. Wersja testowa działa offline, bez roota i bez komputera.
+2. Naciśnij **Wybierz plik APK** lub wybierz grę z listy **Zainstalowane gry**. Jeśli aplikacja składa się z kilku plików APK, wybierz ją z listy, aby patcher pobrał wszystkie części. Program nie obsługuje samego `base.apk` z takiego zestawu ani archiwów XAPK i APKS.
 3. Naciśnij **Popraw** i poczekaj na weryfikację podpisu. Wybierz **Zapisz oryginał** oraz **Zapisz poprawkę**. W przypadku zestawu APK zapisz każdą część osobno. Patcher przechowuje tylko ostatni poprawnie przetworzony zestaw.
 4. Wybierz **Zainstaluj poprawioną wersję**. Jeśli Android poprosi o zgodę na instalowanie aplikacji z tego źródła, nadaj ją patcherowi, wróć i ponownie naciśnij przycisk. Potwierdź instalację i sprawdź uprawnienia gry, np. dostęp do mikrofonu.
+
+Gdy aktualizacja się nie powiedzie, wybierz **Kopiuj szczegóły**, aby skopiować nazwę pakietu i komunikat instalatora. Aktualizacja bez usuwania aplikacji wymaga zgodnego podpisu.
+
+Na liście zainstalowanych gier patcher sprawdza w tle oznaczenia poprawek. **Wykryto poprawkę** oznacza wykrycie co najmniej jednego znacznika, bez gwarancji kompletności poprawek. **Nie ustalono statusu** oznacza brak jednoznacznego wyniku. Ukryty Plan i Erica mają status **Nie wymaga poprawki** na podstawie identyfikatora pakietu.
 
 Klucz do podpisywania APK pozostaje na telefonie. Odinstalowanie patchera lub wyczyszczenie jego danych może usunąć klucz i uniemożliwić kolejne aktualizacje bez odinstalowania gry.
 
