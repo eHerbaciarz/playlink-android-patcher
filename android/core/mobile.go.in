@@ -1,0 +1,76 @@
+package main
+
+import "C"
+import (
+    _ "embed"
+    "encoding/binary"
+    "os"
+)
+
+//go:embed wordhunters_pl.json
+var polish []byte
+
+//export transformFile
+func transformFile(path *C.char, kind C.int) (result C.int) {
+    defer func(){ if recover()!=nil { result = -1 } }()
+    name := C.GoString(path)
+    b, err := os.ReadFile(name)
+    if err != nil { return -1 }
+    switch kind {
+    case 1:
+        if !unityAllocBugPresent(b) { return 0 }
+        if libUnityPatchable(b)!=nil { return -1 }
+        b, err = patchLibUnity(b)
+    case 2:
+        t, e := loadTranslationPack(polish)
+        if e!=nil { return -1 }
+        if !t.matches(b) { return 0 }
+        b, err = t.apply(b)
+    case 3:
+        if !manifest(b) { return 0 }
+    default: return -1
+    }
+    if err!=nil || os.WriteFile(name,b,0600)!=nil { return -1 }
+    return 1
+}
+
+// Keep string indices and chunk sizes intact. Missing extractNativeLibs defaults to true.
+func manifest(b []byte) bool {
+    le := binary.LittleEndian
+    changed := false
+    var names []string
+    if le.Uint16(b)!=3 { panic("AXML") }
+    for off:=int(le.Uint16(b[2:])); off<len(b); {
+        size:=int(le.Uint32(b[off+4:]))
+        if size<8 { panic("chunk") }
+        c:=b[off:off+size]
+        off+=size
+        switch le.Uint16(c) {
+        case 1: names=parseStringPool(c)
+        case 0x102:
+            x:=c[le.Uint16(c[2:]):]
+            tag:=strAt(names,le.Uint32(x[4:]))
+            stride:=int(le.Uint16(x[10:]))
+            for i:=0;i<int(le.Uint16(x[12:]));i++ {
+                a:=x[int(le.Uint16(x[8:]))+i*stride:][:20]
+                key:=strAt(names,le.Uint32(a[4:]))
+                value:=le.Uint32(a[16:])
+                switch {
+                case tag=="uses-sdk" && key=="targetSdkVersion" && value<24 && a[15]==16:
+                    value=24
+                case tag=="application" && key=="extractNativeLibs" && value==0:
+                    value=0xffffffff
+                case tag=="application" && key=="allowNativeHeapPointerTagging" && value!=0:
+                    value=0
+                default: continue
+                }
+                le.PutUint32(a[8:],0xffffffff)
+                le.PutUint32(a[16:],value)
+                changed=true
+            }
+        }
+    }
+    return changed
+}
+
+func main(){}

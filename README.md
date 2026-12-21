@@ -21,11 +21,11 @@ PlayLink Patcher checks each APK for known problems and applies the relevant fix
 
 | Platform | Download | What to open |
 |---|---|---|
-| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
-| Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50874361509/artifacts/17470197150) | The APK inside the ZIP |
-| Linux x86_64 | [Linux ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
+| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-1.2-win64.zip) | `PlayLinkPatcher.exe` |
+| Android ARM64, Android 9+ | [Android APK · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-0.4-arm64.apk) | Android APK |
+| Linux x86_64 | [Linux tar.gz](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-1.2-linux-x64.tar.gz) | `PlayLinkPatcher-1.2-linux-x64.tar.gz` |
 
-Sign in to GitHub to download build artifacts. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. All three builds start in English. Select **Polski** on the first screen to switch languages.
+All three builds start in English. Select **Polski** on the first screen to switch languages.
 
 > [!IMPORTANT]
 > **Back up your data before uninstalling a game.** A patched APK has a different signature. If Android refuses to update the original app, you must uninstall it before installing the patched copy. Uninstalling deletes local app data. An APK backup does not include saves, settings or separate OBB files.
@@ -39,7 +39,7 @@ Sign in to GitHub to download build artifacts. [GitHub Actions](https://github.c
 
 ### Android
 
-1. Extract the ZIP and install `PlayLinkPatcher-0.4-arm64.apk`. Choose **English** or **Polski** at the top of the screen. Keep the existing installation if Android reports a signing conflict until you have exported previous results. Removing the patcher may erase its signing key. This experimental build runs offline without root or a computer.
+1. Install `PlayLinkPatcher-0.4-arm64.apk`. Choose **English** or **Polski** at the top of the screen. Keep the existing installation if Android reports a signing conflict until you have exported previous results. Removing the patcher may erase its signing key. This experimental build runs offline without root or a computer.
 2. Tap **Choose an APK file** to open a standalone APK, or tap a game under **Installed games** to copy it from your phone. For split installations, use the installed game so the patcher can collect all parts. The patcher cannot import a split set from `base.apk` alone or open XAPK or APKS archives.
 3. Tap **Patch** and wait for signature verification. Use **Save original** and **Save patched APK** to export both versions. Save each part of a split package. The patcher keeps only the last successful set.
 4. If the signatures differ, **Uninstall original game** appears. Back up your game data separately. When prompted, allow installs from this source, return and tap the button again. The patcher checks the original APKs against the installed files and verifies the patched signatures. If the copies differ, start again from the installed game.
@@ -56,10 +56,10 @@ The signing key stays on your device. Removing the patcher or clearing its data 
 
 ### Linux
 
-Extract the ZIP, then unpack the tarball and launch the portable wizard from your desktop file manager. Alternatively, run these commands from the archive directory:
+Unpack the tarball and launch the portable wizard from your desktop file manager. Alternatively, run these commands from the archive directory:
 
 ```sh
-tar -xzf PlayLinkPatcher-linux-x64.tar.gz
+tar -xzf PlayLinkPatcher-1.2-linux-x64.tar.gz
 cd playlink-patcher-linux
 ./playlink-patcher
 ```
@@ -123,13 +123,13 @@ PlayLink Patcher sprawdza każdy plik APK i dobiera poprawki do wykrytych proble
 
 | Platforma | Pobierz | Co otworzyć |
 |---|---|---|
-| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
-| Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50874361509/artifacts/17470197150) | Plik APK z archiwum |
-| Linux x86_64 | [ZIP dla Linuksa](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` z archiwum ZIP |
+| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-1.2-win64.zip) | `PlayLinkPatcher.exe` |
+| Android ARM64 od wersji 9 | [APK dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-0.4-arm64.apk) | Plik APK |
+| Linux x86_64 | [tar.gz dla Linuksa](https://github.com/eHerbaciarz/playlink-android-patcher/releases/download/v1.0/PlayLinkPatcher-1.2-linux-x64.tar.gz) | `PlayLinkPatcher-1.2-linux-x64.tar.gz` |
 
 Wszystkie trzy wersje domyślnie uruchamiają się po angielsku. Na pierwszym ekranie wybierz **Polski**, aby zmienić język.
 
-Aby pobrać paczki z GitHub Actions, zaloguj się na GitHubie. Paczki z [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) z czasem wygasają. Jeśli link przestanie działać, poszukaj nowszej kompilacji lub skorzystaj z instrukcji budowania poniżej.
+
 
 > [!IMPORTANT]
 > **Przed odinstalowaniem gry zabezpiecz jej dane.** Poprawiony APK ma inny podpis. Jeśli Android odrzuci aktualizację, przed instalacją poprawionej wersji trzeba odinstalować oryginał. Usunięcie aplikacji kasuje jej lokalne dane. Kopia APK nie zawiera zapisów gry, ustawień ani osobnych plików OBB.
@@ -143,7 +143,7 @@ Aby pobrać paczki z GitHub Actions, zaloguj się na GitHubie. Paczki z [GitHub 
 
 ### Android
 
-1. Rozpakuj ZIP i zainstaluj `PlayLinkPatcher-0.4-arm64.apk`. Wybierz **English** lub **Polski** u góry ekranu. Jeśli Android zgłosi konflikt podpisów, przed usunięciem poprzedniej wersji wyeksportuj wyniki. Odinstalowanie patchera może usunąć klucz podpisujący. Wersja testowa działa offline, bez roota i bez komputera.
+1. Zainstaluj `PlayLinkPatcher-0.4-arm64.apk`. Wybierz **English** lub **Polski** u góry ekranu. Jeśli Android zgłosi konflikt podpisów, przed usunięciem poprzedniej wersji wyeksportuj wyniki. Odinstalowanie patchera może usunąć klucz podpisujący. Wersja testowa działa offline, bez roota i bez komputera.
 2. Naciśnij **Wybierz plik APK** lub wybierz grę z listy **Zainstalowane gry**. Jeśli aplikacja składa się z kilku plików APK, wybierz ją z listy, aby patcher pobrał wszystkie części. Program nie obsługuje samego `base.apk` z takiego zestawu ani archiwów XAPK i APKS.
 3. Naciśnij **Popraw** i poczekaj na weryfikację podpisu. Wybierz **Zapisz oryginał** oraz **Zapisz poprawkę**. W przypadku zestawu APK zapisz każdą część osobno. Patcher przechowuje tylko ostatni poprawnie przetworzony zestaw.
 4. Jeśli podpisy się różnią, pojawi się przycisk **Odinstaluj oryginalną grę**. Osobno zabezpiecz dane gry. Jeśli Android poprosi o zgodę na instalację z tego źródła, nadaj ją, wróć i ponownie naciśnij przycisk. Patcher porówna kopie APK z zainstalowanymi plikami oraz sprawdzi podpisy poprawionych plików. Jeśli kopie się różnią, zacznij ponownie od wyboru zainstalowanej gry.
@@ -160,10 +160,10 @@ Klucz do podpisywania APK pozostaje na telefonie. Odinstalowanie patchera lub wy
 
 ### Linux
 
-Rozpakuj ZIP, a następnie archiwum tar.gz. Uruchom kreator w menedżerze plików lub wpisz w terminalu w katalogu z archiwum:
+Rozpakuj archiwum tar.gz. Uruchom kreator w menedżerze plików lub wpisz w terminalu w katalogu z archiwum:
 
 ```sh
-tar -xzf PlayLinkPatcher-linux-x64.tar.gz
+tar -xzf PlayLinkPatcher-1.2-linux-x64.tar.gz
 cd playlink-patcher-linux
 ./playlink-patcher
 ```

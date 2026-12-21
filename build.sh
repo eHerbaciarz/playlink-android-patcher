@@ -14,24 +14,27 @@ mkdir -p cache dist
 [ -f cache/apktool.jar ] || curl -fL -o cache/apktool.jar "$APKTOOL_URL"
 [ -f cache/uber-apk-signer.jar ] || curl -fL -o cache/uber-apk-signer.jar "$SIGNER_URL"
 
+mkdir -p dist/classes
+javac -encoding UTF-8 -d dist/classes desktop/Wizard.java
+jar cf dist/wizard.jar -C dist/classes .
 OUT=dist/PlayLinkPatcher
 rm -rf "$OUT" && mkdir -p "$OUT/tools" "$OUT/licenses"
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o "$OUT/PlayLinkPatcher.exe" .
-cp cache/apktool.jar cache/uber-apk-signer.jar "$OUT/tools/"
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o "$OUT/PlayLinkPatcher.exe" .
+cp dist/wizard.jar cache/apktool.jar cache/uber-apk-signer.jar "$OUT/tools/"
 (cd "$OUT" && unzip -q ../../cache/jre.zip && mv jdk-*-jre runtime)
 cp LICENSE "$OUT/licenses/PlayLinkPatcher-MIT.txt"
 cp licenses/* "$OUT/licenses/" 2>/dev/null || true
-cp README.md "$OUT/README.md"
+cp desktop/README.md "$OUT/README.md"
 (cd dist && rm -f PlayLinkPatcher-win64.zip && zip -qr PlayLinkPatcher-win64.zip PlayLinkPatcher)
 echo "dist/PlayLinkPatcher-win64.zip"
 
 OUT=dist/playlink-patcher-linux
 rm -rf "$OUT" && mkdir -p "$OUT/tools" "$OUT/licenses"
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$OUT/playlink-patcher" .
-cp cache/apktool.jar cache/uber-apk-signer.jar "$OUT/tools/"
+cp dist/wizard.jar cache/apktool.jar cache/uber-apk-signer.jar "$OUT/tools/"
 (cd "$OUT" && tar xzf ../../cache/jre-linux.tar.gz && mv jdk-*-jre runtime)
 cp LICENSE "$OUT/licenses/PlayLinkPatcher-MIT.txt"
 cp licenses/* "$OUT/licenses/" 2>/dev/null || true
-cp README.md "$OUT/README.md"
+cp desktop/README.md "$OUT/README.md"
 (cd dist && rm -f PlayLinkPatcher-linux-x64.tar.gz && tar czf PlayLinkPatcher-linux-x64.tar.gz playlink-patcher-linux)
 echo "dist/PlayLinkPatcher-linux-x64.tar.gz"
