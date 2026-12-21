@@ -27,6 +27,13 @@ public class LanguageTest {
         return null;
     }
     @Test public void switchAndRestoreLanguage(){
+        android.content.pm.PackageInfo game=new android.content.pm.PackageInfo();
+        game.packageName="com.playstation.hiddenagenda";
+        game.applicationInfo=new android.content.pm.ApplicationInfo();
+        game.applicationInfo.packageName=game.packageName;
+        game.applicationInfo.nonLocalizedLabel="Ukryty Plan";
+        game.applicationInfo.sourceDir="/data/app/hiddenagenda/base.apk";
+        org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication().getPackageManager()).installPackage(game);
         var controller=Robolectric.buildActivity(Main.class).setup();
         AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(dialog.isShowing());
@@ -36,13 +43,18 @@ public class LanguageTest {
         assertTrue(find(root,"English").isSelected());
         assertTrue(find(root,"Polski").isShown());
         find(root,"Polski").performClick();
-        assertNotNull(find(root,"Wybierz uniwersalny APK"));
+        assertNotNull(find(root,"Wybierz plik APK"));
+        find(root,"Ukryty Plan • Nie wymaga poprawki").performClick();
+        AlertDialog info=ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(info.isShowing());
+        assertNotNull(find(info.getWindow().getDecorView(),"Ta gra nie wymaga poprawki."));
+        info.dismiss();
         controller.pause().stop().destroy();
         Lang.polish=false;
         Main next=Robolectric.buildActivity(Main.class).setup().get();
         root=next.findViewById(android.R.id.content);
         assertTrue(find(root,"Polski").isSelected());
         find(root,"English").performClick();
-        assertNotNull(find(root,"Choose a standalone APK"));
+        assertNotNull(find(root,"Choose an APK file"));
     }
 }

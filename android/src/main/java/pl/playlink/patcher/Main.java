@@ -103,8 +103,10 @@ public class Main extends Activity {
         highlight(polish,Lang.polish);
         if(!message.isEmpty())label(message,16);
         if(busy)return;
-        button(Lang.t("Choose a standalone APK","Wybierz uniwersalny APK"),()->startActivityForResult(
+        button(Lang.t("Choose an APK file","Wybierz plik APK"),()->startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),1));
+        label(Lang.t("Choose a single APK from your phone. For split APKs, select the installed game below.",
+            "Wskaż jeden plik APK z pamięci telefonu. Jeśli gra składa się z kilku plików APK, wybierz ją z listy zainstalowanych gier."),14);
         if(latest().isDirectory()){
             label(Lang.t("Last patch","Ostatnia poprawka"),20);
             label(prefs.getString("summary",""),16);
@@ -119,10 +121,18 @@ public class Main extends Activity {
         for(String id:Engine.games)try{
             PackageInfo p=pm.getPackageInfo(id,0);
             ApplicationInfo a=p.applicationInfo;
-            ArrayList<File> files=new ArrayList<>();
-            files.add(new File(a.sourceDir));
-            if(a.splitSourceDirs!=null)for(String path:a.splitSourceDirs)files.add(new File(path));
-            button(a.loadLabel(pm)+" • "+p.versionName+"  ("+files.size()+" APK)",()->prepare(files,null));
+            String title=a.loadLabel(pm).toString();
+            if("com.playstation.hiddenagenda".equals(id) || "com.flavourworks.ericapairing".equals(id)){
+                button(title+" • "+Lang.t("No patch needed","Nie wymaga poprawki"),()->
+                    new AlertDialog.Builder(this).setTitle(title)
+                        .setMessage(Lang.t("This game does not need a patch.","Ta gra nie wymaga poprawki."))
+                        .setPositiveButton("OK",null).show());
+            }else{
+                ArrayList<File> files=new ArrayList<>();
+                files.add(new File(a.sourceDir));
+                if(a.splitSourceDirs!=null)for(String path:a.splitSourceDirs)files.add(new File(path));
+                button(title+" • "+p.versionName+"  ("+files.size()+" APK)",()->prepare(files,null));
+            }
             count++;
         }catch(PackageManager.NameNotFoundException ignored){}
         if(count==0)label(Lang.t("No supported games found.","Nie wykryto obsługiwanych gier."),16);
