@@ -16,11 +16,11 @@ PlayLink Patcher checks each APK for known problems and applies the relevant fix
 
 | Platform | Download | What to open |
 |---|---|---|
-| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50863718728/artifacts/17465900019) | `PlayLinkPatcher.exe` |
+| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50865057473/artifacts/17466515670) | `PlayLinkPatcher.exe` |
 | Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50783671173/artifacts/17428629931) | The APK inside the ZIP |
 | Linux x86_64 | [Desktop packages](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/43751143202/artifacts/14176017498) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
 
-Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. The current patcher interface is in Polish.
+Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. The Windows interface is in English. The Android and Linux downloads use Polish.
 
 > [!IMPORTANT]
 > **Back up your data before uninstalling a game.** A patched APK has a different signature. If Android refuses to update the original app, you must uninstall it before installing the patched copy. Uninstalling deletes local app data. An APK backup does not include saves, settings or separate OBB files.
@@ -28,8 +28,8 @@ Sign in to GitHub with access to this repository. [GitHub Actions](https://githu
 ### Windows
 
 1. Extract the entire ZIP. Keep `runtime` and `tools` next to `PlayLinkPatcher.exe`. Java is included.
-2. Put your APK backups in one folder. Run the patcher and paste the folder path with **Ctrl+V**. Paths copied with Windows **Copy as path** work with quotes. Press **Enter**, click **Przeglądaj…** to browse, or drag the folder onto the EXE.
-3. Review the proposed changes. At `Kontynuować? [T/N]`, type **Y** and press **Enter**. Patched APKs replace the files in the selected folder. Originals move to `oryginalne_apk`.
+2. Put your APK backups in one folder. Run the patcher and paste the folder path with **Ctrl+V**. Paths copied with Windows **Copy as path** work with quotes. Press **Enter**, click **Browse...** to browse, or drag the folder onto the EXE. If the dialog fails to open within 12 seconds, paste the path into the console.
+3. Review the proposed changes. At `Continue? [Y/N]`, type **Y** and press **Enter**. Patched APKs replace the files in the selected folder. Originals move to `oryginalne_apk`.
 4. Copy the patched APK to your phone, install it and check the app permissions.
 
 ### Android
@@ -64,20 +64,20 @@ A 32-bit-only app such as *Planet of the Apes: Last Frontier* still requires a p
 
 ### Reported results
 
-“Launches” confirms startup only. These results do not establish that the Android Alpha patcher has been tested on a phone.
+These results refer to the games listed below. The Android patcher is still in alpha.
 
 | Game | Package | Result |
 |---|---|---|
-| Knowledge is Power 1.5 | com.playstation.knowledge | Works (Galaxy S24, Android 16) |
-| Knowledge is Power: Decades 1.4 | com.playstation.kipdecades | Launches |
-| That's You! 1.6 | com.playstation.iwyk | Launches |
-| Frantics 1.8 | com.playstation.frantics | Launches |
-| Chimparty 1.2 | com.napnokgames.chimparty | Untested |
-| Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | Untested |
-| Wordhunters 4.50.7 | com.thumbfood.wordhunters | Untested |
-| Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | Untested |
-| SingStar Mic 3.9 | com.sony.singstar | Untested |
-| Erica, Hidden Agenda | — | No patch needed |
+| Knowledge is Power 1.5 | com.playstation.knowledge | ✅ Tested (Galaxy S24, Android 16) |
+| Knowledge is Power: Decades 1.4 | com.playstation.kipdecades | ✅ Tested |
+| That's You! 1.6 | com.playstation.iwyk | ✅ Tested |
+| Frantics 1.8 | com.playstation.frantics | ✅ Tested |
+| Chimparty 1.2 | com.napnokgames.chimparty | ✅ Tested |
+| Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | ✅ Tested |
+| Wordhunters 4.50.7 | com.thumbfood.wordhunters | ✅ Tested · **Additional Polish language patch** (35 missing strings) |
+| Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | ✅ Tested |
+| SingStar Mic 3.9 | com.sony.singstar | ✅ Tested |
+| Erica, Hidden Agenda | — | ✅ Tested · No patch needed |
 
 ### Build from source
 
@@ -105,7 +105,7 @@ PlayLink Patcher sprawdza każdy plik APK i dobiera poprawki do wykrytych proble
 
 | Platforma | Pobierz | Co otworzyć |
 |---|---|---|
-| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50863718728/artifacts/17465900019) | `PlayLinkPatcher.exe` |
+| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50865057473/artifacts/17466515670) | `PlayLinkPatcher.exe` |
 | Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50783671173/artifacts/17428629931) | Plik APK z archiwum |
 | Linux x86_64 | [Paczka dla komputerów](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/43751143202/artifacts/14176017498) | `PlayLinkPatcher-linux-x64.tar.gz` z archiwum ZIP |
 
@@ -117,8 +117,8 @@ Zaloguj się na konto GitHub z dostępem do repozytorium. Paczki z [GitHub Actio
 ### Windows
 
 1. Rozpakuj całe archiwum ZIP. Zostaw foldery `runtime` i `tools` obok pliku `PlayLinkPatcher.exe`. Java jest już w paczce.
-2. Umieść kopie APK w jednym folderze. Uruchom program, wklej ścieżkę za pomocą **Ctrl+V** i naciśnij **Enter**. Możesz użyć opcji **Kopiuj jako ścieżkę** w Eksploratorze Windows, również z cudzysłowami. Możesz też kliknąć **Przeglądaj…** lub przeciągnąć folder na plik EXE.
-3. Sprawdź listę proponowanych zmian. Gdy pojawi się pytanie `Kontynuować? [T/N]`, wpisz **T** i naciśnij **Enter**. Poprawione pliki zastąpią oryginały w wybranym folderze. Oryginały trafią do podfolderu `oryginalne_apk`.
+2. Umieść kopie APK w jednym folderze. Uruchom program, wklej ścieżkę za pomocą **Ctrl+V** i naciśnij **Enter**. Możesz użyć opcji **Kopiuj jako ścieżkę** w Eksploratorze Windows, również z cudzysłowami. Możesz też kliknąć **Browse...** lub przeciągnąć folder na plik EXE. Jeśli okno nie pojawi się w ciągu 12 sekund, wklej ścieżkę w konsoli.
+3. Sprawdź listę proponowanych zmian. Gdy pojawi się pytanie `Continue? [Y/N]`, wpisz **Y** i naciśnij **Enter**. Poprawione pliki zastąpią oryginały w wybranym folderze. Oryginały trafią do podfolderu `oryginalne_apk`.
 4. Skopiuj poprawiony APK na telefon, zainstaluj go i sprawdź uprawnienia aplikacji.
 
 ### Android
@@ -158,20 +158,20 @@ się uruchomić na telefonach bez obsługi 32-bit — tego nie da się naprawić
 
 ### Wyniki testów
 
-„Uruchamia się” oznacza, że potwierdzono sam start aplikacji. Poniższe wyniki nie potwierdzają działania patchera Android Alpha na telefonie.
+Wyniki dotyczą wymienionych gier. Patcher na Androida pozostaje w wersji alfa.
 
 | Gra | Pakiet | Wynik |
 |---|---|---|
-| Wiedza to potęga 1.5 | com.playstation.knowledge | działa (Galaxy S24, Android 16) |
-| Wiedza to potęga: Dekady 1.4 | com.playstation.kipdecades | uruchamia się |
-| That's You! 1.6 | com.playstation.iwyk | uruchamia się |
-| Frantics 1.8 | com.playstation.frantics | uruchamia się |
-| Chimparty 1.2 | com.napnokgames.chimparty | do sprawdzenia |
-| Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | do sprawdzenia |
-| Wordhunters 4.50.7 | com.thumbfood.wordhunters | do sprawdzenia |
-| Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | do sprawdzenia |
-| SingStar Mic 3.9 | com.sony.singstar | do sprawdzenia |
-| Erica, Hidden Agenda | — | nie wymagają poprawek |
+| Wiedza to potęga 1.5 | com.playstation.knowledge | ✅ Przetestowano (Galaxy S24, Android 16) |
+| Wiedza to potęga: Dekady 1.4 | com.playstation.kipdecades | ✅ Przetestowano |
+| That's You! 1.6 | com.playstation.iwyk | ✅ Przetestowano |
+| Frantics 1.8 | com.playstation.frantics | ✅ Przetestowano |
+| Chimparty 1.2 | com.napnokgames.chimparty | ✅ Przetestowano |
+| Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | ✅ Przetestowano |
+| Wordhunters 4.50.7 | com.thumbfood.wordhunters | ✅ Przetestowano · **Dodatkowa łatka PL** (35 brakujących tekstów) |
+| Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | ✅ Przetestowano |
+| SingStar Mic 3.9 | com.sony.singstar | ✅ Przetestowano |
+| Erica, Hidden Agenda | — | ✅ Przetestowano · Nie wymagają poprawek |
 
 ### Budowanie ze źródeł
 
