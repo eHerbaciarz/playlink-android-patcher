@@ -14,6 +14,30 @@ import java.util.concurrent.*;
 public class Main extends Activity {
     private static final ExecutorService queue=Executors.newSingleThreadExecutor();
     private LinearLayout panel;
+    private Button english, polish;
+    private int dp(int size){return Math.round(size*getResources().getDisplayMetrics().density);}
+    private Button languageButton(String name,boolean usePolish){
+        Button b=new Button(this);
+        b.setText(name);
+        b.setAllCaps(false);
+        b.setTextSize(17);
+        b.setMinHeight(dp(48));
+        b.setOnClickListener(v->chooseLanguage(usePolish));
+        return b;
+    }
+    private void chooseLanguage(boolean usePolish){
+        if(busy)return;
+        Lang.polish=usePolish;
+        prefs.edit().putBoolean("polish",usePolish).apply();
+        message="";
+        draw();
+    }
+    private void highlight(Button b,boolean selected){
+        b.setSelected(selected);
+        b.setEnabled(!busy);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(selected?0xff194bb0:0xffe6eefb));
+        b.setTextColor(selected?0xffffffff:0xff16386a);
+    }
     private SharedPreferences prefs;
     private boolean busy;
     private String message="";
@@ -34,11 +58,38 @@ public class Main extends Activity {
         super.onCreate(state);
         prefs=getSharedPreferences("jobs",MODE_PRIVATE);
         Lang.polish=prefs.getBoolean("polish",false);
+        LinearLayout root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setFitsSystemWindows(true);
+        TextView heading=new TextView(this);
+        heading.setText("PlayLink Patcher   0.3");
+        heading.setTextSize(22);
+        heading.setPadding(dp(16),dp(10),dp(16),0);
+        root.addView(heading);
+        TextView title=new TextView(this);
+        title.setText("Language / Język");
+        title.setPadding(dp(16),dp(6),dp(16),0);
+        root.addView(title);
+        LinearLayout languages=new LinearLayout(this);
+        languages.setPadding(dp(10),0,dp(10),dp(4));
+        english=languageButton("English",false);
+        polish=languageButton("Polski",true);
+        languages.addView(english,new LinearLayout.LayoutParams(0,-2,1));
+        languages.addView(polish,new LinearLayout.LayoutParams(0,-2,1));
+        root.addView(languages);
         ScrollView scroll=new ScrollView(this);
         panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(48,120,48,120);
-        scroll.addView(panel); setContentView(scroll);
+        panel.setPadding(dp(12),dp(6),dp(12),dp(24));
+        scroll.addView(panel);
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        setContentView(root);
+        if(!prefs.contains("polish")){
+            new AlertDialog.Builder(this)
+                .setTitle("Language / Język")
+                .setItems(new String[]{"English","Polski"},(dialog,index)->chooseLanguage(index==1))
+                .show();
+        }
         if(state!=null && state.containsKey("export")) export=new File(state.getString("export"));
     }
     @Override protected void onSaveInstanceState(Bundle b){
@@ -48,13 +99,8 @@ public class Main extends Activity {
     @Override protected void onResume(){ super.onResume(); draw(); }
     void draw(){
         panel.removeAllViews();
-        label("PlayLink Patcher",28);
-        if(!busy)button(Lang.polish ? "Język: Polski  →  English" : "Language: English  →  Polski",()->{
-            Lang.polish=!Lang.polish;
-            prefs.edit().putBoolean("polish",Lang.polish).apply();
-            message="";
-            draw();
-        });
+        highlight(english,!Lang.polish);
+        highlight(polish,Lang.polish);
         if(!message.isEmpty())label(message,16);
         if(busy)return;
         button(Lang.t("Choose a standalone APK","Wybierz uniwersalny APK"),()->startActivityForResult(

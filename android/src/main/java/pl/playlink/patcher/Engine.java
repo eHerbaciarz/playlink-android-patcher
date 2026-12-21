@@ -11,7 +11,6 @@ import java.util.zip.*;
 import com.android.apksig.*;
 
 final class Engine {
-    static { System.loadLibrary("core"); }
     static native int transform(String path, int kind);
     static final List<String> games = Arrays.asList(
         "com.playstation.knowledge",
@@ -60,6 +59,7 @@ final class Engine {
     }
 
     static String run(Context ctx, File[] sources, File dir) throws Exception {
+        System.loadLibrary("core");
         PackageManager pm = ctx.getPackageManager();
         PackageInfo info = pm.getPackageArchiveInfo(sources[0].getPath(),0);
         if (info==null || !games.contains(info.packageName)) throw new IOException(Lang.t("Unsupported game or incomplete APK","Nieobsługiwana gra lub niepełny APK"));

@@ -25,8 +25,9 @@ jobs:
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           bash android/build.sh
+          mv android/build/outputs/apk/debug/*.apk PlayLinkPatcher-0.3-arm64.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: PlayLink-Android-arm64
-          path: android/build/outputs/apk/debug/*.apk
+          name: PlayLink-Android-0.3-arm64
+          path: PlayLinkPatcher-0.3-arm64.apk
           if-no-files-found: error
