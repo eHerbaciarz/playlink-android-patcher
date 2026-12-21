@@ -40,6 +40,9 @@ public class LanguageTest {
         dialog.dismiss();
         Main main=controller.get();
         View root=main.findViewById(android.R.id.content);
+        View green=find(root,"Hidden Agenda • No patch needed");
+        assertNotNull(green);
+        assertEquals(0xffc9f3d9,green.getBackgroundTintList().getDefaultColor());
         assertTrue(find(root,"English").isSelected());
         assertTrue(find(root,"Polski").isShown());
         find(root,"Polski").performClick();
@@ -49,6 +52,12 @@ public class LanguageTest {
         assertTrue(info.isShowing());
         assertNotNull(find(info.getWindow().getDecorView(),"Ta gra nie wymaga poprawki."));
         info.dismiss();
+        main.getSharedPreferences("jobs",0).edit().putString("replace",game.packageName)
+            .putString("removing",game.packageName).commit();
+        main.onActivityResult(Main.REMOVE_GAME,0,null);
+        assertTrue(main.installed(game.packageName));
+        assertNull(main.getSharedPreferences("jobs",0).getString("removing",null));
+        assertEquals(game.packageName,main.getSharedPreferences("jobs",0).getString("replace",null));
         controller.pause().stop().destroy();
         Lang.polish=false;
         Main next=Robolectric.buildActivity(Main.class).setup().get();

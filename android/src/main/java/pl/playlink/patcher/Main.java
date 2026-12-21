@@ -35,6 +35,10 @@ public class Main extends Activity {
         message="";
         draw();
     }
+    private void markReady(Button tile){
+        tile.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffc9f3d9));
+        tile.setTextColor(0xff105332);
+    }
     private void highlight(Button b,boolean selected){
         b.setSelected(selected);
         b.setEnabled(!busy);
@@ -66,7 +70,7 @@ public class Main extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
         TextView heading=new TextView(this);
-        heading.setText("PlayLink Patcher   0.3");
+        heading.setText("PlayLink Patcher   0.4");
         heading.setTextSize(22);
         heading.setPadding(dp(16),dp(10),dp(16),0);
         root.addView(heading);
@@ -135,8 +139,16 @@ public class Main extends Activity {
             "Wskaż jeden plik APK z pamięci telefonu. Jeśli gra składa się z kilku plików APK, wybierz ją z listy zainstalowanych gier."),14);
         if(latest().isDirectory()){
             label(Lang.t("Last patch","Ostatnia poprawka"),20);
-            label(prefs.getString("summary",""),16);
-            button(Lang.t("Install patched version","Zainstaluj poprawioną wersję"),()->install(false));
+            String[] summary=prefs.getString("summary","").split("\n",2);
+            String id=summary[0];
+            label(GameNames.title(id)+(summary.length>1?"\n"+summary[1]:""),16);
+            if(id.equals(prefs.getString("replace",null)) && installed(id)){
+                label(Lang.t("The signatures differ. Export your APK backup first. Removing the game deletes its local data.",
+                    "Podpisy są różne. Najpierw wyeksportuj kopię APK. Odinstalowanie gry usunie jej lokalne dane."),15);
+                button(Lang.t("Uninstall original game","Odinstaluj oryginalną grę"),()->checkRemoval(id));
+            }else{
+                button(Lang.t("Install patched version","Zainstaluj poprawioną wersję"),()->install(false));
+            }
             button(Lang.t("Install original","Zainstaluj oryginał"),()->install(true));
             button(Lang.t("Save patched APK","Zapisz poprawkę"),()->chooseExport(false));
             button(Lang.t("Save original","Zapisz oryginał"),()->chooseExport(true));
@@ -147,12 +159,13 @@ public class Main extends Activity {
         for(String id:Engine.games)try{
             PackageInfo p=pm.getPackageInfo(id,0);
             ApplicationInfo a=p.applicationInfo;
-            String title=a.loadLabel(pm).toString();
+            String title=GameNames.title(id);
             if("com.playstation.hiddenagenda".equals(id) || "com.flavourworks.ericapairing".equals(id)){
-                button(title+" • "+Lang.t("No patch needed","Nie wymaga poprawki"),()->
+                Button ready=button(title+" • "+Lang.t("No patch needed","Nie wymaga poprawki"),()->
                     new AlertDialog.Builder(this).setTitle(title)
                         .setMessage(Lang.t("This game does not need a patch.","Ta gra nie wymaga poprawki."))
                         .setPositiveButton("OK",null).show());
+                markReady(ready);
             }else{
                 ArrayList<File> files=new ArrayList<>();
                 files.add(new File(a.sourceDir));
@@ -167,6 +180,7 @@ public class Main extends Activity {
                         if(screen!=generation || isDestroyed())return;
                         game.setText(name+"\n"+status.label());
                         game.setEnabled(true);
+                        if(status==PatchState.PATCHED)markReady(game);
                         game.setOnClickListener(v->{
                             if(status==PatchState.PATCHED || status==PatchState.ONLY32){
                                 String detail=status==PatchState.PATCHED
@@ -210,7 +224,9 @@ public class Main extends Activity {
                         Engine.save(uri!=null?getContentResolver().openInputStream(uri):new FileInputStream(input.get(i)),source[i]);
                     }
                     String summary=Engine.run(this,source,dir);
-                    if(!prefs.edit().putString("latest",dir.getName()).putString("summary",summary).putInt("count",n).commit())
+                    String id=summary.split("\n")[0];
+                    String replace=needsReplacement(id,new File(dir,"0.apk"))?id:null;
+                    if(!prefs.edit().putString("replace",replace).putString("latest",dir.getName()).putString("summary",summary).putInt("count",n).commit())
                         throw new IOException(Lang.t("Could not save result","Nie zapisano wyniku"));
                     clearJob(old);
                     return Lang.t("Signature verified. Save the original before installation.","Podpis zweryfikowany. Przed instalacją zapisz oryginał.");
@@ -234,6 +250,25 @@ public class Main extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==REMOVE_GAME){
+            String id=prefs.getString("removing",null);
+            prefs.edit().remove("removing").apply();
+            if(id==null || !id.equals(prefs.getString("replace",null)))return;
+            if(installed(id)){
+                message=Lang.t("The game is still installed. No changes were made.","Gra nadal jest zainstalowana. Nie wprowadzono zmian.");
+            }else{
+                prefs.edit().remove("replace").remove("installResult").apply();
+                message=Lang.t("Original removed. Your patched copy is ready.","Oryginał odinstalowany. Poprawiona kopia jest gotowa.");
+                new AlertDialog.Builder(this).setTitle(GameNames.title(id)).setMessage(message)
+                    .setNegativeButton(Lang.t("Later","Później"),null)
+                    .setPositiveButton(Lang.t("Install patched version","Zainstaluj poprawioną wersję"),(d,w)->install(false)).show();
+            }
+            return;
+        }
+        if(request==ALLOW_INSTALL){
+            if(getPackageManager().canRequestPackageInstalls())install(false);
+            return;
+        }
         if(result!=RESULT_OK || data==null || data.getData()==null)return;
         Uri uri=data.getData();
         if(request==1)prepare(null,uri);
@@ -242,6 +277,74 @@ public class Main extends Activity {
                 Engine.copy(new FileInputStream(export),out);
             }
             return Lang.t("APK saved","Zapisano APK");
+        });
+    }
+    static final int REMOVE_GAME=41, ALLOW_INSTALL=42;
+    boolean installed(String id){
+        try{getPackageManager().getPackageInfo(id,0);return true;}
+        catch(PackageManager.NameNotFoundException e){return false;}
+    }
+    boolean needsReplacement(String id,File apk){
+        PackageManager pm=getPackageManager();
+        PackageInfo candidate=pm.getPackageArchiveInfo(apk.getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
+        if(candidate==null || !id.equals(candidate.packageName))return false;
+        try{
+            PackageInfo old=pm.getPackageInfo(id,PackageManager.GET_SIGNING_CERTIFICATES);
+            return conflict(old.signingInfo,candidate.signingInfo);
+        }catch(PackageManager.NameNotFoundException absent){return false;}
+    }
+    static byte[] digest(File file)throws Exception{
+        java.security.MessageDigest hash=java.security.MessageDigest.getInstance("SHA-256");
+        try(InputStream in=new FileInputStream(file)){
+            byte[] buf=new byte[65536];
+            int n;
+            while((n=in.read(buf))!=-1)hash.update(buf,0,n);
+        }
+        return hash.digest();
+    }
+    void checkRemoval(String id){
+        if(!getPackageManager().canRequestPackageInstalls()){
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
+            return;
+        }
+        File job=latest();
+        work(()->{
+            String reason=Lang.t("Backup or patch could not be verified. Select the installed game and patch it again.",
+                "Nie udało się potwierdzić kopii lub poprawki. Wybierz zainstalowaną grę i przygotuj poprawkę ponownie.");
+            if(!Engine.games.contains(id) || !needsReplacement(id,part(false,0)))throw new IOException(reason);
+            ApplicationInfo app=getPackageManager().getApplicationInfo(id,0);
+            ArrayList<String> paths=new ArrayList<>();
+            paths.add(app.sourceDir);
+            if(app.splitSourceDirs!=null)Collections.addAll(paths,app.splitSourceDirs);
+            if(paths.size()!=prefs.getInt("count",0))throw new IOException(reason);
+            java.security.cert.X509Certificate signer=null;
+            for(int i=0;i<paths.size();i++){
+                if(!Arrays.equals(digest(new File(paths.get(i))),digest(part(true,i))))throw new IOException(reason);
+                com.android.apksig.ApkVerifier.Result verified=new com.android.apksig.ApkVerifier.Builder(part(false,i))
+                    .setMinCheckedPlatformVersion(28).build().verify();
+                if(!verified.isVerified() || verified.getSignerCertificates().size()!=1)throw new IOException(reason);
+                if(i==0)signer=verified.getSignerCertificates().get(0);
+                if(!signer.equals(verified.getSignerCertificates().get(0)))throw new IOException(reason);
+            }
+            runOnUiThread(()->{
+                if(isFinishing() || isDestroyed() || !job.equals(latest()))return;
+                new AlertDialog.Builder(this).setTitle(GameNames.title(id))
+                    .setMessage(id+"\n\n"+Lang.t("The APK backup was verified. Uninstalling deletes local game data, including saves and settings. The APK backup cannot restore them. Continue to Android confirmation?",
+                        "Kopia APK została sprawdzona. Odinstalowanie usunie lokalne dane gry, w tym zapisy i ustawienia. Kopia APK ich nie przywróci. Przejść do potwierdzenia w Androidzie?"))
+                    .setNegativeButton(Lang.t("Cancel","Anuluj"),null)
+                    .setPositiveButton(Lang.t("Uninstall original","Odinstaluj oryginał"),(d,w)->{
+                        if(!job.equals(latest()) || !id.equals(prefs.getString("replace",null)))return;
+                        prefs.edit().putString("removing",id).apply();
+                        try{
+                            startActivityForResult(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,Uri.fromParts("package",id,null))
+                                .putExtra(Intent.EXTRA_RETURN_RESULT,true),REMOVE_GAME);
+                        }catch(ActivityNotFoundException | SecurityException ex){
+                            prefs.edit().remove("removing").apply();
+                            message=ex.toString();draw();
+                        }
+                    }).show();
+            });
+            return "";
         });
     }
     static boolean conflict(SigningInfo old,SigningInfo update){
@@ -255,7 +358,8 @@ public class Main extends Activity {
     }
     void install(boolean original){
         if(!getPackageManager().canRequestPackageInstalls()){
-            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
+            Intent permission=new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()));
+            if(original)startActivity(permission);else startActivityForResult(permission,ALLOW_INSTALL);
             return;
         }
         new AlertDialog.Builder(this).setTitle(Lang.t("Install game","Instalacja gry"))
@@ -269,6 +373,7 @@ public class Main extends Activity {
                     try{
                         PackageInfo current=pm.getPackageInfo(gamePackage,PackageManager.GET_SIGNING_CERTIFICATES);
                         if(conflict(current.signingInfo,apk.signingInfo)){
+                            if(!original)prefs.edit().putString("replace",gamePackage).apply();
                             String result=gamePackage+"\n"+Lang.t(
                                 "Different signing certificates. Android cannot update this game with the selected APK. Use a matching signed APK or back up your game data before uninstalling. APK copies do not include saves.",
                                 "Podpisy aplikacji są różne. Android nie zaktualizuje gry tym plikiem APK. Użyj APK z pasującym podpisem lub zabezpiecz dane przed odinstalowaniem gry. Kopia APK nie zawiera zapisów gry.");
