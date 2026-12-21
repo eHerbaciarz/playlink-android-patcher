@@ -16,42 +16,42 @@ PlayLink Patcher checks each APK for known problems and applies the relevant fix
 
 | Platform | Download | What to open |
 |---|---|---|
-| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50865057473/artifacts/17466515670) | `PlayLinkPatcher.exe` |
-| Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50783671173/artifacts/17428629931) | The APK inside the ZIP |
-| Linux x86_64 | [Desktop packages](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/43751143202/artifacts/14176017498) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
+| Windows x64 | [Windows ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
+| Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867198960/artifacts/17467465291) | The APK inside the ZIP |
+| Linux x86_64 | [Linux ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
 
-Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. The Windows interface is in English. The Android and Linux downloads use Polish.
+Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. All three builds start in English. Select **Polski** on the first screen to switch languages.
 
 > [!IMPORTANT]
 > **Back up your data before uninstalling a game.** A patched APK has a different signature. If Android refuses to update the original app, you must uninstall it before installing the patched copy. Uninstalling deletes local app data. An APK backup does not include saves, settings or separate OBB files.
 
 ### Windows
 
-1. Extract the entire ZIP. Keep `runtime` and `tools` next to `PlayLinkPatcher.exe`. Java is included.
-2. Put your APK backups in one folder. Run the patcher and paste the folder path with **Ctrl+V**. Paths copied with Windows **Copy as path** work with quotes. Press **Enter**, click **Browse...** to browse, or drag the folder onto the EXE. If the dialog fails to open within 12 seconds, paste the path into the console.
-3. Review the proposed changes. At `Continue? [Y/N]`, type **Y** and press **Enter**. Patched APKs replace the files in the selected folder. Originals move to `oryginalne_apk`.
-4. Copy the patched APK to your phone, install it and check the app permissions.
+1. Extract the entire ZIP. Open `PlayLinkPatcher.exe`. Keep the bundled `runtime` and `tools` folders next to it.
+2. Paste a folder path or click **Browse…**, then **Scan folder**.
+3. Review the fixes, select games and click **Patch selected**. The wizard leaves your originals untouched.
+4. Click **Open folder** to find the patched copies and `patch.log` in a new `Patched-…` subfolder. Transfer the APKs to your phone.
 
 ### Android
 
-1. Extract the ZIP and install the patcher APK. This experimental build runs offline without root or a computer.
-2. Tap **Wybierz uniwersalny APK** to open a standalone APK, or tap a game under **Zainstalowane gry** to copy it from your phone. For split installations, use the installed game so the patcher can collect all parts. The patcher cannot import a split set from `base.apk` alone or open XAPK or APKS archives.
-3. Tap **Popraw** and wait for signature verification. Use **Zapisz oryginał** and **Zapisz poprawkę** to export both versions. Save each part of a split package. The patcher keeps only the last successful set.
-4. Tap **Zainstaluj poprawioną wersję**. If Android asks for permission to install apps from this source, grant it to the patcher, return and tap the button again. Confirm installation and check permissions such as microphone access.
+1. Extract the ZIP and install the patcher APK. Keep the existing installation if Android reports a signing conflict until you have exported previous results. Removing the patcher may erase its signing key. This experimental build runs offline without root or a computer.
+2. Tap **Choose a standalone APK** to open a standalone APK, or tap a game under **Installed games** to copy it from your phone. For split installations, use the installed game so the patcher can collect all parts. The patcher cannot import a split set from `base.apk` alone or open XAPK or APKS archives.
+3. Tap **Patch** and wait for signature verification. Use **Save original** and **Save patched APK** to export both versions. Save each part of a split package. The patcher keeps only the last successful set.
+4. Tap **Install patched version**. If Android asks for permission to install apps from this source, grant it to the patcher, return and tap the button again. Confirm installation and check permissions such as microphone access.
 
 The signing key stays on your device. Removing the patcher or clearing its data may delete the key and prevent future in-place updates.
 
 ### Linux
 
-Extract the outer ZIP and open a terminal in the directory containing the Linux archive. Replace `$HOME/PlayLink` with your APK folder.
+Extract the ZIP, then unpack the tarball and launch the portable wizard from your desktop file manager. Alternatively, run these commands from the archive directory:
 
 ```sh
 tar -xzf PlayLinkPatcher-linux-x64.tar.gz
 cd playlink-patcher-linux
-./playlink-patcher "$HOME/PlayLink"
+./playlink-patcher
 ```
 
-Run `./playlink-patcher` without a path to use Zenity, KDialog or the terminal prompt. Review the changes, type **Y** and press **Enter**. Originals move to `oryginalne_apk/`. Transfer the patched APKs to your phone and install them.
+Follow the same steps as on Windows. The separate terminal mode (`--cli`, also used without a graphical session) replaces files and keeps backups in `oryginalne_apk/`.
 
 ### Fixes and compatibility
 
@@ -60,11 +60,9 @@ Run `./playlink-patcher` without a path to use Zenity, KDialog or the terminal p
 - **Unity 2017–2018:** routes affected ARM64 memory allocations through `libmkal.so` to avoid crashes caused by widely scattered memory addresses.
 - **Wordhunters 4.50.7:** restores 35 missing Polish strings.
 
-A 32-bit-only app such as *Planet of the Apes: Last Frontier* still requires a phone with 32-bit support. The patcher cannot convert it to ARM64.
+### All PlayLink games
 
-### Reported results
-
-These results refer to the games listed below. The Android patcher is still in alpha.
+The table covers PS4 games and their Android companion apps. A listing does not imply patcher support. Tests refer to the indicated app versions, not every Android version or the Android Alpha build.
 
 | Game | Package | Result |
 |---|---|---|
@@ -76,12 +74,19 @@ These results refer to the games listed below. The Android patcher is still in a
 | Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | ✅ Tested |
 | Wordhunters 4.50.7 | com.thumbfood.wordhunters | ✅ Tested · **Additional Polish language patch** (35 missing strings) |
 | Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | ✅ Tested |
-| SingStar Mic 3.9 | com.sony.singstar | ✅ Tested |
-| Erica, Hidden Agenda | — | ✅ Tested · No patch needed |
+| SingStar Celebration (SingStar Mic 3.9) | com.sony.singstar | ✅ Tested |
+| Erica | com.flavourworks.ericapairing | ✅ Tested · No patch needed |
+| Hidden Agenda | com.playstation.hiddenagenda | ✅ Tested · No patch needed |
+| Planet of the Apes: Last Frontier | com.imaginati.potawar | ⚠️ **32-bit only.** The app cannot run on 64-bit-only phones. The patcher cannot convert it to ARM64. |
+| UNO | com.ubisoft.unoplaylink | Not tested |
+| Ticket to Ride: Classic Edition | com.daysofwonder.tt.androidPlayLink | Not tested |
+| Battleship | com.ubisoft.battleship | Not tested |
+
+Game list sources · [PlayStation Blog](https://blog.playstation.com/archive/2018/06/12/introducing-7-new-games-coming-soon-to-playlink-including-uno-chimparty-more/) · [PlayLink collection](https://playlink.vinking80s.com/complete-playlink-collection/)
 
 ### Build from source
 
-For desktop packages, use Linux with Go 1.24.7 or later and run `./build.sh`. Both archives appear in `dist/`. The [Windows folder picker](https://github.com/eHerbaciarz/playlink-android-patcher/tree/windows-folder-picker) is on a separate branch. Rebuilding `assets/libmkal.so` is optional and requires clang and lld. Run `./native/mkalloc/build.sh` for that step.
+For the portable desktop builds, use the [windows-wizard branch](https://github.com/eHerbaciarz/playlink-android-patcher/tree/windows-wizard), Linux, Go 1.24.7+ and JDK 21. Run `bash build.sh` to produce both archives in `dist/`.
 
 For Android, switch to `android-patcher` and follow the [Android build instructions](https://github.com/eHerbaciarz/playlink-android-patcher/blob/android-patcher/android/README.md). Run `bash android/build.sh` from the repository root with JDK 17, Go, Gradle 8.10.2, Android SDK 35, NDK 27.2.12479018 and `ANDROID_HOME` configured.
 
@@ -105,9 +110,11 @@ PlayLink Patcher sprawdza każdy plik APK i dobiera poprawki do wykrytych proble
 
 | Platforma | Pobierz | Co otworzyć |
 |---|---|---|
-| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50865057473/artifacts/17466515670) | `PlayLinkPatcher.exe` |
-| Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50783671173/artifacts/17428629931) | Plik APK z archiwum |
-| Linux x86_64 | [Paczka dla komputerów](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/43751143202/artifacts/14176017498) | `PlayLinkPatcher-linux-x64.tar.gz` z archiwum ZIP |
+| Windows x64 | [ZIP dla Windows](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17467295834) | `PlayLinkPatcher.exe` |
+| Android ARM64 od wersji 9 | [ZIP dla Androida · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867198960/artifacts/17467465291) | Plik APK z archiwum |
+| Linux x86_64 | [ZIP dla Linuksa](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` z archiwum ZIP |
+
+Wszystkie trzy wersje domyślnie uruchamiają się po angielsku. Na pierwszym ekranie wybierz **Polski**, aby zmienić język.
 
 Zaloguj się na konto GitHub z dostępem do repozytorium. Paczki z [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) z czasem wygasają. Jeśli link przestanie działać, poszukaj nowszej kompilacji lub skorzystaj z instrukcji budowania poniżej.
 
@@ -116,14 +123,14 @@ Zaloguj się na konto GitHub z dostępem do repozytorium. Paczki z [GitHub Actio
 
 ### Windows
 
-1. Rozpakuj całe archiwum ZIP. Zostaw foldery `runtime` i `tools` obok pliku `PlayLinkPatcher.exe`. Java jest już w paczce.
-2. Umieść kopie APK w jednym folderze. Uruchom program, wklej ścieżkę za pomocą **Ctrl+V** i naciśnij **Enter**. Możesz użyć opcji **Kopiuj jako ścieżkę** w Eksploratorze Windows, również z cudzysłowami. Możesz też kliknąć **Browse...** lub przeciągnąć folder na plik EXE. Jeśli okno nie pojawi się w ciągu 12 sekund, wklej ścieżkę w konsoli.
-3. Sprawdź listę proponowanych zmian. Gdy pojawi się pytanie `Continue? [Y/N]`, wpisz **Y** i naciśnij **Enter**. Poprawione pliki zastąpią oryginały w wybranym folderze. Oryginały trafią do podfolderu `oryginalne_apk`.
-4. Skopiuj poprawiony APK na telefon, zainstaluj go i sprawdź uprawnienia aplikacji.
+1. Rozpakuj cały ZIP. Uruchom `PlayLinkPatcher.exe`. Zostaw obok niego foldery `runtime` i `tools`.
+2. Wybierz **Polski**. Wklej ścieżkę lub kliknij **Przeglądaj…**, a następnie **Skanuj folder**.
+3. Sprawdź listę poprawek, zaznacz gry i wybierz **Zastosuj poprawki**. Kreator pozostawi oryginały bez zmian.
+4. Kliknij **Otwórz folder**. W nowym podfolderze `Patched-…` znajdziesz kopie APK i dziennik `patch.log`. Skopiuj poprawione pliki na telefon.
 
 ### Android
 
-1. Rozpakuj ZIP i zainstaluj APK patchera. Wersja testowa działa offline, bez roota i bez komputera.
+1. Rozpakuj ZIP i zainstaluj APK patchera. Jeśli Android zgłosi konflikt podpisów, przed usunięciem poprzedniej wersji wyeksportuj wyniki. Odinstalowanie patchera może usunąć klucz podpisujący. Wersja testowa działa offline, bez roota i bez komputera.
 2. Naciśnij **Wybierz uniwersalny APK** lub wybierz grę z listy **Zainstalowane gry**. Jeśli aplikacja składa się z kilku plików APK, wybierz ją z listy, aby patcher pobrał wszystkie części. Program nie obsługuje samego `base.apk` z takiego zestawu ani archiwów XAPK i APKS.
 3. Naciśnij **Popraw** i poczekaj na weryfikację podpisu. Wybierz **Zapisz oryginał** oraz **Zapisz poprawkę**. W przypadku zestawu APK zapisz każdą część osobno. Patcher przechowuje tylko ostatni poprawnie przetworzony zestaw.
 4. Wybierz **Zainstaluj poprawioną wersję**. Jeśli Android poprosi o zgodę na instalowanie aplikacji z tego źródła, nadaj ją patcherowi, wróć i ponownie naciśnij przycisk. Potwierdź instalację i sprawdź uprawnienia gry, np. dostęp do mikrofonu.
@@ -132,15 +139,15 @@ Klucz do podpisywania APK pozostaje na telefonie. Odinstalowanie patchera lub wy
 
 ### Linux
 
-Rozpakuj ZIP i otwórz terminal w katalogu z archiwum dla Linuksa. Zastąp `$HOME/PlayLink` ścieżką do folderu z plikami APK.
+Rozpakuj ZIP, a następnie archiwum tar.gz. Uruchom kreator w menedżerze plików lub wpisz w terminalu w katalogu z archiwum:
 
 ```sh
 tar -xzf PlayLinkPatcher-linux-x64.tar.gz
 cd playlink-patcher-linux
-./playlink-patcher "$HOME/PlayLink"
+./playlink-patcher
 ```
 
-Jeśli uruchomisz `./playlink-patcher` bez ścieżki, program otworzy okno Zenity lub KDialog albo poprosi o podanie ścieżki w terminalu. Sprawdź zmiany, wpisz **T** i naciśnij **Enter**. Oryginały trafią do `oryginalne_apk/`. Przenieś poprawione pliki APK na telefon i zainstaluj je.
+Dalej postępuj jak w Windows. Osobny tryb terminalowy (`--cli`, także przy braku środowiska graficznego) zastępuje pliki i zachowuje kopie w `oryginalne_apk/`.
 
 ### Co naprawia patcher?
 
@@ -153,12 +160,9 @@ Jeśli uruchomisz `./playlink-patcher` bez ścieżki, program otworzy okno Zenit
 
 Wersja komputerowa ustawia w manifeście `allowNativeHeapPointerTagging="false"` i `extractNativeLibs="true"`. Wersja na Androida zmienia te flagi tylko wtedy, gdy już istnieją.
 
-Gry z samymi bibliotekami 32-bit (np. *Planet of the Apes: Last Frontier*, Unity 5.6) nie dadzą
-się uruchomić na telefonach bez obsługi 32-bit — tego nie da się naprawić łatką.
+### Wszystkie gry PlayLink
 
-### Wyniki testów
-
-Wyniki dotyczą wymienionych gier. Patcher na Androida pozostaje w wersji alfa.
+Tabela obejmuje gry na PS4 i ich aplikacje na Androida. Nie wszystkie aplikacje obsługuje patcher. Wyniki dotyczą wskazanych wersji aplikacji, nie każdej wersji Androida ani mobilnego patchera w fazie alfa.
 
 | Gra | Pakiet | Wynik |
 |---|---|---|
@@ -170,12 +174,19 @@ Wyniki dotyczą wymienionych gier. Patcher na Androida pozostaje w wersji alfa.
 | Melbits World 1.9 | com.melbot.melbitsworldplaylinkps4 | ✅ Przetestowano |
 | Wordhunters 4.50.7 | com.thumbfood.wordhunters | ✅ Przetestowano · **Dodatkowa łatka PL** (35 brakujących tekstów) |
 | Just Deal With It! 1.2 | com.superpunkgames.justdealwithit | ✅ Przetestowano |
-| SingStar Mic 3.9 | com.sony.singstar | ✅ Przetestowano |
-| Erica, Hidden Agenda | — | ✅ Przetestowano · Nie wymagają poprawek |
+| SingStar Celebration (SingStar Mic 3.9) | com.sony.singstar | ✅ Przetestowano |
+| Erica | com.flavourworks.ericapairing | ✅ Przetestowano · Nie wymaga poprawek |
+| Hidden Agenda | com.playstation.hiddenagenda | ✅ Przetestowano · Nie wymaga poprawek |
+| Planet of the Apes: Last Frontier | com.imaginati.potawar | ⚠️ **Tylko 32 bity.** Aplikacja nie działa na telefonach obsługujących wyłącznie aplikacje 64-bitowe. Patcher nie konwertuje jej do ARM64. |
+| UNO | com.ubisoft.unoplaylink | Nie przetestowano |
+| Ticket to Ride: Classic Edition | com.daysofwonder.tt.androidPlayLink | Nie przetestowano |
+| Battleship | com.ubisoft.battleship | Nie przetestowano |
+
+Źródła listy gier · [PlayStation Blog](https://blog.playstation.com/archive/2018/06/12/introducing-7-new-games-coming-soon-to-playlink-including-uno-chimparty-more/) · [PlayLink collection](https://playlink.vinking80s.com/complete-playlink-collection/)
 
 ### Budowanie ze źródeł
 
-Paczki na komputery zbudujesz pod Linuksem z Go 1.24.7 lub nowszym. Uruchom `./build.sh`. Oba archiwa znajdziesz w `dist/`. [Okno Windows z wklejaniem ścieżki](https://github.com/eHerbaciarz/playlink-android-patcher/tree/windows-folder-picker) jest na oddzielnej gałęzi. Opcjonalna przebudowa `assets/libmkal.so` wymaga clang i lld oraz uruchomienia `./native/mkalloc/build.sh`.
+Wersje przenośne znajdziesz na [gałęzi windows-wizard](https://github.com/eHerbaciarz/playlink-android-patcher/tree/windows-wizard). Pod Linuksem z Go 1.24.7+ i JDK 21 uruchom `bash build.sh`. Oba archiwa znajdziesz w `dist/`.
 
 Dla Androida przejdź na gałąź `android-patcher` i skorzystaj z [instrukcji budowania](https://github.com/eHerbaciarz/playlink-android-patcher/blob/android-patcher/android/README.md). Ustaw `ANDROID_HOME` i uruchom `bash android/build.sh` w katalogu głównym repozytorium. Potrzebujesz JDK 17, Go, Gradle 8.10.2, Android SDK 35 i NDK 27.2.12479018.
 
