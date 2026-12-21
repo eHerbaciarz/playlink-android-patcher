@@ -2,6 +2,11 @@
 
 [English](#english) · [Polski](#polski)
 
+<p align="center">
+  <a href="docs/windows.webp"><img src="docs/windows.webp" width="70%" alt="PlayLink Patcher for Windows — APK folder selection"></a>
+  <a href="docs/android.webp"><img src="docs/android.webp" width="22%" alt="PlayLink Patcher for Android — installed games and patch status"></a>
+</p>
+
 ## English
 
 **PlayLink Patcher helps you play PS4 PlayLink games again using a modern Android phone.** It repairs your own APK backups of PlayLink companion apps and some older Unity games. No game files are included.
@@ -20,7 +25,7 @@ PlayLink Patcher checks each APK for known problems and applies the relevant fix
 | Android ARM64, Android 9+ | [Android ZIP · Alpha](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50874361509/artifacts/17470197150) | The APK inside the ZIP |
 | Linux x86_64 | [Linux ZIP](https://github.com/eHerbaciarz/playlink-android-patcher/actions/runs/50867652906/artifacts/17466772068) | `PlayLinkPatcher-linux-x64.tar.gz` inside the ZIP |
 
-Sign in to GitHub with access to this repository. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. All three builds start in English. Select **Polski** on the first screen to switch languages.
+Sign in to GitHub to download build artifacts. [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) downloads expire. If a link stops working, check for a newer build or follow the build instructions below. All three builds start in English. Select **Polski** on the first screen to switch languages.
 
 > [!IMPORTANT]
 > **Back up your data before uninstalling a game.** A patched APK has a different signature. If Android refuses to update the original app, you must uninstall it before installing the patched copy. Uninstalling deletes local app data. An APK backup does not include saves, settings or separate OBB files.
@@ -124,7 +129,7 @@ PlayLink Patcher sprawdza każdy plik APK i dobiera poprawki do wykrytych proble
 
 Wszystkie trzy wersje domyślnie uruchamiają się po angielsku. Na pierwszym ekranie wybierz **Polski**, aby zmienić język.
 
-Zaloguj się na konto GitHub z dostępem do repozytorium. Paczki z [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) z czasem wygasają. Jeśli link przestanie działać, poszukaj nowszej kompilacji lub skorzystaj z instrukcji budowania poniżej.
+Aby pobrać paczki z GitHub Actions, zaloguj się na GitHubie. Paczki z [GitHub Actions](https://github.com/eHerbaciarz/playlink-android-patcher/actions) z czasem wygasają. Jeśli link przestanie działać, poszukaj nowszej kompilacji lub skorzystaj z instrukcji budowania poniżej.
 
 > [!IMPORTANT]
 > **Przed odinstalowaniem gry zabezpiecz jej dane.** Poprawiony APK ma inny podpis. Jeśli Android odrzuci aktualizację, przed instalacją poprawionej wersji trzeba odinstalować oryginał. Usunięcie aplikacji kasuje jej lokalne dane. Kopia APK nie zawiera zapisów gry, ustawień ani osobnych plików OBB.
