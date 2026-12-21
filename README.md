@@ -105,7 +105,7 @@ For Android, switch to `android-patcher` and follow the [Android build instructi
 
 ### License and support
 
-The patcher is free and licensed under [MIT](LICENSE). The desktop packages include third-party components with their own [licenses](licenses). This independent project is unaffiliated with Sony Interactive Entertainment or the game developers. If you like the project, you can [buy me a tea](https://ko-fi.com/eherbaciarz).
+The patcher is free and licensed under [MIT](LICENSE). The desktop packages include third-party components with their own [licenses](licenses). This independent project is unaffiliated with Sony Interactive Entertainment or the game developers. If you like the project, you can buy me a tea on [Suppi](https://suppi.pl/eherbaciarz) or [Ko-fi](https://ko-fi.com/eherbaciarz).
 
 ---
 
@@ -216,7 +216,7 @@ Dla Androida przejdź na gałąź `android-patcher` i skorzystaj z [instrukcji b
 Projekt jest i zawsze będzie darmowy. Jeśli chcesz postawić mi herbatę 🍵
 This project is and will always be free. If you'd like to buy me a tea:
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Herbaciarz-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/eherbaciarz)
+[![Suppi](https://img.shields.io/badge/Suppi-eHerbaciarz-6454EA)](https://suppi.pl/eherbaciarz)  [![Ko-fi](https://img.shields.io/badge/Ko--fi-Herbaciarz-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/eherbaciarz)
 
 ### Licencje
 
