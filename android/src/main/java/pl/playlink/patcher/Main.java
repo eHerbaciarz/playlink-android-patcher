@@ -14,6 +14,9 @@ import java.util.concurrent.*;
 public class Main extends Activity {
     private static final ExecutorService queue=Executors.newSingleThreadExecutor();
     private LinearLayout panel;
+    private static final ExecutorService scans=Executors.newSingleThreadExecutor();
+    private volatile int generation;
+    @Override protected void onDestroy(){generation++;super.onDestroy();}
     private Button english, polish;
     private int dp(int size){return Math.round(size*getResources().getDisplayMetrics().density);}
     private Button languageButton(String name,boolean usePolish){
@@ -48,11 +51,12 @@ public class Main extends Activity {
         t.setText(s); t.setTextSize(size); t.setPadding(0,20,0,20);
         panel.addView(t);
     }
-    private void button(String text,Runnable action){
+    private Button button(String text,Runnable action){
         Button b=new Button(this);
         b.setAllCaps(false); b.setText(text);
         b.setOnClickListener(v->action.run());
         panel.addView(b);
+        return b;
     }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -98,6 +102,7 @@ public class Main extends Activity {
     }
     @Override protected void onResume(){ super.onResume(); draw(); }
     void draw(){
+        final int screen=++generation;
         panel.removeAllViews();
         highlight(english,!Lang.polish);
         highlight(polish,Lang.polish);
@@ -131,7 +136,27 @@ public class Main extends Activity {
                 ArrayList<File> files=new ArrayList<>();
                 files.add(new File(a.sourceDir));
                 if(a.splitSourceDirs!=null)for(String path:a.splitSourceDirs)files.add(new File(path));
-                button(title+" • "+p.versionName+"  ("+files.size()+" APK)",()->prepare(files,null));
+                String name=title+" • "+p.versionName;
+                Button game=button(name+"\n"+Lang.t("Checking…","Sprawdzanie…"),()->{});
+                game.setEnabled(false);
+                scans.execute(()->{
+                    if(screen!=generation)return;
+                    PatchState status=PatchState.check(files,a.targetSdkVersion);
+                    runOnUiThread(()->{
+                        if(screen!=generation || isDestroyed())return;
+                        game.setText(name+"\n"+status.label());
+                        game.setEnabled(true);
+                        game.setOnClickListener(v->{
+                            if(status==PatchState.PATCHED || status==PatchState.ONLY32){
+                                String detail=status==PatchState.PATCHED
+                                    ?Lang.t("A known patch was detected. No new copy was created.",
+                                        "Wykryto ślady poprawki. Nie utworzono kolejnej kopii.")
+                                    :Lang.t("This game requires 32-bit support.","Gra wymaga obsługi aplikacji 32-bitowych.");
+                                new AlertDialog.Builder(this).setTitle(title).setMessage(detail).setPositiveButton("OK",null).show();
+                            }else prepare(files,null);
+                        });
+                    });
+                });
             }
             count++;
         }catch(PackageManager.NameNotFoundException ignored){}

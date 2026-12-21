@@ -34,7 +34,7 @@ public class LanguageTest {
         game.applicationInfo.nonLocalizedLabel="Ukryty Plan";
         game.applicationInfo.sourceDir="/data/app/hiddenagenda/base.apk";
         org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication().getPackageManager()).installPackage(game);
-        var controller=Robolectric.buildActivity(Main.class).setup();
+        org.robolectric.android.controller.ActivityController<Main> controller=Robolectric.buildActivity(Main.class).setup();
         AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(dialog.isShowing());
         dialog.dismiss();
