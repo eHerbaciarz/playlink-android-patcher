@@ -3,6 +3,7 @@
 package main
 
 import (
+	_ "embed"
 	"os/exec"
 	"strings"
 	"syscall"
@@ -20,15 +21,11 @@ func hideWindow(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 }
 
-// pickFolderGUI shows the standard Windows folder picker via PowerShell.
+//go:embed folder_windows.ps1
+var folderScript string
+
 func pickFolderGUI() string {
-	script := `Add-Type -AssemblyName System.Windows.Forms;` +
-		`$f = New-Object System.Windows.Forms.FolderBrowserDialog;` +
-		`$f.Description = 'Wybierz folder z plikami APK gier PlayLink';` +
-		`$f.ShowNewFolderButton = $false;` +
-		`[Console]::OutputEncoding = [Text.Encoding]::UTF8;` +
-		`if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $f.SelectedPath }`
-	cmd := exec.Command("powershell", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script)
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-STA", "-Command", folderScript)
 	hideWindow(cmd)
 	out, err := cmd.Output()
 	if err != nil {
