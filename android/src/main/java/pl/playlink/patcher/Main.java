@@ -100,13 +100,34 @@ public class Main extends Activity {
         super.onSaveInstanceState(b);
         if(export!=null)b.putString("export",export.getPath());
     }
-    @Override protected void onResume(){ super.onResume(); draw(); }
+    private final SharedPreferences.OnSharedPreferenceChangeListener observer=(p,key)->{
+        if("installResult".equals(key) && !isDestroyed())draw();
+    };
+    @Override protected void onResume(){
+        super.onResume();
+        prefs.registerOnSharedPreferenceChangeListener(observer);
+        draw();
+    }
+    @Override protected void onPause(){
+        prefs.unregisterOnSharedPreferenceChangeListener(observer);
+        super.onPause();
+    }
     void draw(){
         final int screen=++generation;
         panel.removeAllViews();
         highlight(english,!Lang.polish);
         highlight(polish,Lang.polish);
-        if(!message.isEmpty())label(message,16);
+        String result=prefs.getString("installResult","");
+        if(!result.isEmpty()){
+            label(Lang.t("Installation details","Szczegóły instalacji"),18);
+            TextView detail=new TextView(this);
+            detail.setText(result);
+            detail.setTextIsSelectable(true);
+            panel.addView(detail);
+            button(Lang.t("Copy details","Kopiuj szczegóły"),()->getSystemService(ClipboardManager.class)
+                .setPrimaryClip(ClipData.newPlainText("PlayLink",result)));
+            button(Lang.t("Dismiss","Zamknij"),()->prefs.edit().remove("installResult").apply());
+        }else if(!message.isEmpty())label(message,16);
         if(busy)return;
         button(Lang.t("Choose an APK file","Wybierz plik APK"),()->startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),1));
@@ -166,6 +187,7 @@ public class Main extends Activity {
 
     interface Task { String run() throws Exception; }
     void work(Task task){
+        prefs.edit().remove("installResult").apply();
         busy=true; message=Lang.t("Processing…","Przetwarzanie…"); draw();
         queue.execute(()->{
             try{ message=task.run(); }
@@ -222,6 +244,15 @@ public class Main extends Activity {
             return Lang.t("APK saved","Zapisano APK");
         });
     }
+    static boolean conflict(SigningInfo old,SigningInfo update){
+        if(old==null || update==null)return false;
+        Signature[] a=old.getApkContentsSigners(),b=update.getApkContentsSigners();
+        if(a==null || b==null || a.length!=1 || b.length!=1 || a[0].equals(b[0]))return false;
+        Signature[] history=update.getSigningCertificateHistory();
+        if(history!=null && Arrays.asList(history).contains(a[0]))return false;
+        Signature[] previous=old.getSigningCertificateHistory();
+        return previous==null || !Arrays.asList(previous).contains(b[0]);
+    }
     void install(boolean original){
         if(!getPackageManager().canRequestPackageInstalls()){
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
@@ -230,6 +261,22 @@ public class Main extends Activity {
         new AlertDialog.Builder(this).setTitle(Lang.t("Install game","Instalacja gry"))
             .setMessage(Lang.t("Android rejects updates with a different signature. Uninstalling the game deletes its data. Check permissions such as microphone access after installation.","Przy innym podpisie Android odrzuci aktualizację. Ręczne odinstalowanie gry usuwa jej dane. Po instalacji sprawdź uprawnienia gry, np. mikrofon."))
             .setNegativeButton(Lang.t("Cancel","Anuluj"),null).setPositiveButton(Lang.t("Continue","Kontynuuj"),(d,w)->work(()->{
+                PackageManager pm=getPackageManager();
+                PackageInfo apk=pm.getPackageArchiveInfo(part(original,0).getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
+                String gamePackage=prefs.getString("summary","").split("\n")[0];
+                if(apk!=null){
+                    gamePackage=apk.packageName;
+                    try{
+                        PackageInfo current=pm.getPackageInfo(gamePackage,PackageManager.GET_SIGNING_CERTIFICATES);
+                        if(conflict(current.signingInfo,apk.signingInfo)){
+                            String result=gamePackage+"\n"+Lang.t(
+                                "Different signing certificates. Android cannot update this game with the selected APK. Use a matching signed APK or back up your game data before uninstalling. APK copies do not include saves.",
+                                "Podpisy aplikacji są różne. Android nie zaktualizuje gry tym plikiem APK. Użyj APK z pasującym podpisem lub zabezpiecz dane przed odinstalowaniem gry. Kopia APK nie zawiera zapisów gry.");
+                            prefs.edit().putString("installResult",result).apply();
+                            return "";
+                        }
+                    }catch(PackageManager.NameNotFoundException absent){ /* New installation. */ }
+                }
                 PackageInstaller pi=getPackageManager().getPackageInstaller();
                 int id=pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
                 try(PackageInstaller.Session session=pi.openSession(id)){
@@ -240,7 +287,7 @@ public class Main extends Activity {
                             session.fsync(out);
                         }
                     }
-                    PendingIntent callback=PendingIntent.getBroadcast(this,id,new Intent(this,InstallResult.class),
+                    PendingIntent callback=PendingIntent.getBroadcast(this,id,new Intent(this,InstallResult.class).putExtra("gamePackage",gamePackage),
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
                     session.commit(callback.getIntentSender());
                 }catch(Exception e){pi.abandonSession(id);throw e;}

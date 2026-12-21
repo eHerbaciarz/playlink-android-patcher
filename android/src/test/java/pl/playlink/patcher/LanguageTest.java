@@ -56,5 +56,13 @@ public class LanguageTest {
         assertTrue(find(root,"Polski").isSelected());
         find(root,"English").performClick();
         assertNotNull(find(root,"Choose an APK file"));
+        String error="INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.playstation.knowledge";
+        new InstallResult().onReceive(next,new android.content.Intent()
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT)
+            .putExtra("gamePackage","com.playstation.knowledge")
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE,error));
+        next.draw();
+        assertNotNull(find(root,"Copy details"));
+        assertTrue(next.getSharedPreferences("jobs",0).getString("installResult","").endsWith(error));
     }
 }
