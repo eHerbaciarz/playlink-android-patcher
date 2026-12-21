@@ -18,7 +18,7 @@ func pickFolderGUI() string {
 	if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") == "" {
 		return ""
 	}
-	title := "Wybierz folder z plikami APK gier PlayLink"
+	title := "Select the folder containing your PlayLink APK files"
 	tries := [][]string{
 		{"zenity", "--file-selection", "--directory", "--title=" + title},
 		{"kdialog", "--getexistingdirectory", ".", "--title", title},

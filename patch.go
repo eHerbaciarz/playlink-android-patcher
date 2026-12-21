@@ -26,7 +26,7 @@ func findTools(exeDir string) (*toolset, error) {
 	}
 	for _, f := range []string{t.Apktool, t.Signer} {
 		if _, err := os.Stat(f); err != nil {
-			return nil, fmt.Errorf("brak pliku %s — rozpakuj całą paczkę, nie tylko .exe", f)
+			return nil, fmt.Errorf("Missing %s — extract the entire archive including runtime and tools", f)
 		}
 	}
 	javaName := "java"
@@ -39,7 +39,7 @@ func findTools(exeDir string) (*toolset, error) {
 	} else if p, err := exec.LookPath("java"); err == nil {
 		t.Java = p
 	} else {
-		return nil, errors.New("nie znaleziono Javy (folder runtime\\ z paczki albo java w PATH)")
+		return nil, errors.New("Java not found in the runtime folder or PATH")
 	}
 	return t, nil
 }
@@ -109,7 +109,7 @@ func writeAsset(dst string, data []byte) error {
 func applyJNIFix(dec string) error {
 	p := findSmali(dec, "bitter.jnibridge.JNIBridge$a")
 	if p == "" {
-		return errors.New("nie znaleziono JNIBridge$a.smali")
+		return errors.New("JNIBridge$a.smali not found")
 	}
 	b, err := os.ReadFile(p)
 	if err != nil {
@@ -117,10 +117,10 @@ func applyJNIFix(dec string) error {
 	}
 	m := reInvoke.FindSubmatchIndex(b)
 	if m == nil {
-		return errors.New("nieznana wersja JNIBridge (brak metody invoke)")
+		return errors.New("Unknown JNIBridge version (missing invoke method)")
 	}
 	if string(b[m[4]:m[5]]) == "0" {
-		return errors.New("JNIBridge.invoke bez rejestrów lokalnych")
+		return errors.New("JNIBridge.invoke has no local registers")
 	}
 	out := append(append(append([]byte(nil), b[:m[1]]...), jniHook...), b[m[1]:]...)
 	if err := os.WriteFile(p, out, 0o644); err != nil {
@@ -147,7 +147,7 @@ func patchManifestFlags(dec string) error {
 	if add != "" {
 		loc := reApp.FindStringIndex(s)
 		if loc == nil {
-			return errors.New("brak <application> w manifeście")
+			return errors.New("Missing <application> in manifest")
 		}
 		s = s[:loc[1]] + add + s[loc[1]:]
 	}
@@ -199,7 +199,7 @@ func applyTargetBump(dec, pkg string) (string, error) {
 		return "", err
 	}
 	if !reTarget.Match(b) {
-		return "", errors.New("brak targetSdkVersion w apktool.yml")
+		return "", errors.New("Missing targetSdkVersion in apktool.yml")
 	}
 	if err := os.WriteFile(yml, reTarget.ReplaceAll(b, []byte("targetSdkVersion: '24'")), 0o644); err != nil {
 		return "", err
@@ -211,7 +211,7 @@ func applyTargetBump(dec, pkg string) (string, error) {
 	act := launcherActivity(string(mb), pkg)
 	sp := findSmali(dec, act)
 	if sp == "" {
-		return "uprawnienia (np. mikrofon) trzeba będzie włączyć ręcznie w ustawieniach aplikacji", nil
+		return "Enable permissions such as microphone access manually in app settings", nil
 	}
 	sb, err := os.ReadFile(sp)
 	if err != nil {
@@ -219,12 +219,12 @@ func applyTargetBump(dec, pkg string) (string, error) {
 	}
 	loc := reCreate.FindIndex(sb)
 	if loc == nil {
-		return "uprawnienia (np. mikrofon) trzeba będzie włączyć ręcznie w ustawieniach aplikacji", nil
+		return "Enable permissions such as microphone access manually in app settings", nil
 	}
 	body := sb[loc[0]:loc[1]]
 	sm := reSuper.FindIndex(body)
 	if sm == nil {
-		return "uprawnienia (np. mikrofon) trzeba będzie włączyć ręcznie w ustawieniach aplikacji", nil
+		return "Enable permissions such as microphone access manually in app settings", nil
 	}
 	call := []byte("\n    invoke-static/range {p0 .. p0}, Lcom/mkfix/Perm;->ask(Landroid/app/Activity;)V\n\n")
 	ins := loc[0] + sm[1]
@@ -253,19 +253,19 @@ func patchAPK(t *toolset, p *apkPlan, work string, log io.Writer, step func(stri
 	var warns []string
 	dec := filepath.Join(work, "dec")
 	fw := filepath.Join(work, "fw")
-	step("rozpakowywanie")
+	step("Unpacking")
 	if err := t.run(log, "-jar", t.Apktool, "d", "-f", "-o", dec, "-p", fw, p.Path); err != nil {
 		return "", nil, fmt.Errorf("apktool d: %w", err)
 	}
-	step("łatanie")
+	step("Patching")
 	if p.FixJNI {
 		if err := applyJNIFix(dec); err != nil {
-			return "", nil, fmt.Errorf("poprawka PlayLink: %w", err)
+			return "", nil, fmt.Errorf("PlayLink fix: %w", err)
 		}
 	}
 	if p.FixAlloc {
 		if err := applyAllocFix(dec); err != nil {
-			return "", nil, fmt.Errorf("poprawka alokatora: %w", err)
+			return "", nil, fmt.Errorf("Allocator fix: %w", err)
 		}
 	}
 	if p.FixJNI || p.FixAlloc {
@@ -284,27 +284,27 @@ func patchAPK(t *toolset, p *apkPlan, work string, log io.Writer, step func(stri
 	}
 	if p.Translate != nil {
 		if err := applyTranslation(dec, p.Translate); err != nil {
-			return "", nil, fmt.Errorf("tłumaczenie: %w", err)
+			return "", nil, fmt.Errorf("Translation: %w", err)
 		}
 	}
-	step("składanie")
+	step("Rebuilding")
 	unsigned := filepath.Join(work, "unsigned.apk")
 	if err := t.run(log, "-jar", t.Apktool, "b", dec, "-o", unsigned, "-p", fw); err != nil {
 		return "", nil, fmt.Errorf("apktool b: %w", err)
 	}
-	step("podpisywanie")
+	step("Signing")
 	sdir := filepath.Join(work, "signed")
 	if err := t.run(log, "-jar", t.Signer, "-a", unsigned, "-o", sdir); err != nil {
-		return "", nil, fmt.Errorf("podpisywanie: %w", err)
+		return "", nil, fmt.Errorf("Signing: %w", err)
 	}
 	m, _ := filepath.Glob(filepath.Join(sdir, "*.apk"))
 	if len(m) != 1 {
-		return "", nil, errors.New("podpisywanie nie utworzyło pliku APK")
+		return "", nil, errors.New("Signing did not produce an APK")
 	}
 	// Sanity check: the result must be a readable APK with the same package.
 	z, err := zip.OpenReader(m[0])
 	if err != nil {
-		return "", nil, fmt.Errorf("wynikowy APK jest uszkodzony: %w", err)
+		return "", nil, fmt.Errorf("Corrupt output APK: %w", err)
 	}
 	defer z.Close()
 	for _, f := range z.File {
@@ -315,7 +315,7 @@ func patchAPK(t *toolset, p *apkPlan, work string, log io.Writer, step func(stri
 			}
 			mi, err := parseManifest(b)
 			if err != nil || mi.Package != p.Info.Package {
-				return "", nil, errors.New("wynikowy APK ma niepoprawny manifest")
+				return "", nil, errors.New("Invalid manifest in output APK")
 			}
 		}
 	}

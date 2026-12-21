@@ -37,3 +37,35 @@ jobs:
           files: |
             dist/PlayLinkPatcher-win64.zip
             dist/PlayLinkPatcher-linux-x64.tar.gz
+
+  windows-picker:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlayLinkPatcher-win64
+      - name: Verify the packaged EXE opens a visible folder picker
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath "$PWD\PlayLinkPatcher.exe" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$PWD\output.txt"
+          try {
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 250
+              $child = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($app.Id) AND Name = 'powershell.exe'" | Select-Object -First 1
+              if ($child) {
+                $picker = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue
+                if ($picker -and $picker.MainWindowHandle -ne 0 -and $picker.MainWindowTitle -eq 'PlayLink Patcher') {
+                  Write-Host "Visible dialog: $($picker.MainWindowTitle)"
+                  return
+                }
+              }
+              if ($app.HasExited) { break }
+            }
+            throw 'Folder picker did not become visible'
+          } finally {
+            if ($picker -and !$picker.HasExited) { [void]$picker.CloseMainWindow() }
+            if (!$app.HasExited) { $app.Kill($true) }
+            Get-Content -LiteralPath "$PWD\output.txt"
+          }

@@ -34,13 +34,13 @@ type apkPlan struct {
 }
 
 var knownTitles = map[string]string{
-	"com.playstation.knowledge":          "Wiedza to potęga (Knowledge is Power)",
-	"com.playstation.kipdecades":         "Wiedza to potęga: Dekady",
+	"com.playstation.knowledge":          "Knowledge is Power",
+	"com.playstation.kipdecades":         "Knowledge is Power: Decades",
 	"com.playstation.iwyk":               "That's You!",
 	"com.playstation.frantics":           "Frantics",
 	"com.napnokgames.chimparty":          "Chimparty",
 	"com.melbot.melbitsworldplaylinkps4": "Melbits World",
-	"com.thumbfood.wordhunters":          "Wordhunters (Łowcy słów)",
+	"com.thumbfood.wordhunters":          "Wordhunters",
 	"com.superpunkgames.justdealwithit":  "Just Deal With It!",
 	"com.sony.singstar":                  "SingStar Mic",
 	"com.flavourworks.ericapairing":      "Erica",
@@ -61,7 +61,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 	p := &apkPlan{Path: path, Title: filepath.Base(path)}
 	z, err := zip.OpenReader(path)
 	if err != nil {
-		p.Status, p.Note = stError, "to nie jest poprawny plik APK ("+err.Error()+")"
+		p.Status, p.Note = stError, "Invalid APK ("+err.Error()+")"
 		return p
 	}
 	defer z.Close()
@@ -79,7 +79,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 	}
 	mf, ok := files["AndroidManifest.xml"]
 	if !ok {
-		p.Status, p.Note = stError, "brak AndroidManifest.xml (może to plik XAPK/split?)"
+		p.Status, p.Note = stError, "Missing AndroidManifest.xml (XAPK or split APK?)"
 		return p
 	}
 	mb, err := readZipFile(mf)
@@ -87,7 +87,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 		p.Info, err = parseManifest(mb)
 	}
 	if err != nil {
-		p.Status, p.Note = stError, "nie udało się odczytać manifestu: "+err.Error()
+		p.Status, p.Note = stError, "Cannot read manifest: "+err.Error()
 		return p
 	}
 	if t, ok := knownTitles[p.Info.Package]; ok {
@@ -95,7 +95,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 	}
 
 	if _, ok := files["lib/arm64-v8a/libmkal.so"]; ok {
-		p.Status, p.Note = stAlreadyPatched, "już poprawiona"
+		p.Status, p.Note = stAlreadyPatched, "Already patched"
 		return p
 	}
 
@@ -109,7 +109,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 			continue
 		}
 		if bytes.Contains(b, []byte("Lcom/mkfix/")) {
-			p.Status, p.Note = stAlreadyPatched, "już poprawiona"
+			p.Status, p.Note = stAlreadyPatched, "Already patched"
 			return p
 		}
 		if bytes.Contains(b, []byte("Lbitter/jnibridge/JNIBridge$a;")) {
@@ -125,7 +125,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 		}
 		sort.Strings(list)
 		p.Status = stOnly32bit
-		p.Note = "tylko biblioteki 32-bit (" + strings.Join(list, ", ") + ") — nie da się tego naprawić łatką; zadziała na urządzeniach z obsługą 32-bit"
+		p.Note = "32-bit libraries only (" + strings.Join(list, ", ") + ") — requires a device with 32-bit support"
 		return p
 	}
 
@@ -134,7 +134,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 			if err := libUnityPatchable(b); err == nil {
 				p.FixAlloc = true
 			} else {
-				p.Note = "uwaga: libunity.so ma błąd alokatora, ale ma nietypową budowę (" + err.Error() + ")"
+				p.Note = "Unsupported libunity.so layout for allocator fix (" + err.Error() + ")"
 			}
 		}
 	}
@@ -157,7 +157,7 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 	} else {
 		p.Status = stNoChanges
 		if p.Note == "" {
-			p.Note = "nie wymaga poprawek"
+			p.Note = "No changes needed"
 		}
 	}
 	return p
@@ -166,16 +166,16 @@ func analyzeAPK(path string, packs []*translationPack) *apkPlan {
 func (p *apkPlan) fixList() []string {
 	var l []string
 	if p.FixJNI {
-		l = append(l, "crash przy łączeniu z PlayLink na Androidzie 16")
+		l = append(l, "PlayLink connection crash on Android 16")
 	}
 	if p.FixAlloc {
-		l = append(l, "crash alokatora pamięci Unity („16GB of memory”)")
+		l = append(l, "Unity memory allocator crash (16GB of memory)")
 	}
 	if p.BumpTarget {
-		l = append(l, fmt.Sprintf("blokada instalacji (targetSdk %d → 24) + prośba o uprawnienia", p.Info.TargetSdk))
+		l = append(l, fmt.Sprintf("Installation block (targetSdk %d → 24) and permission request", p.Info.TargetSdk))
 	}
 	if p.Translate != nil {
-		l = append(l, fmt.Sprintf("brakujące polskie teksty (%d)", len(p.Translate.Terms)))
+		l = append(l, fmt.Sprintf("Missing Polish strings (%d)", len(p.Translate.Terms)))
 	}
 	return l
 }

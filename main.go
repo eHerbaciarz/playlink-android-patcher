@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0"
+const version = "1.1"
 
 //go:embed assets translations
 var embedded embed.FS
@@ -36,12 +36,12 @@ func ask(prompt string) string {
 
 func pause() {
 	if isWindows {
-		ask("\nNaciśnij Enter, aby zamknąć…")
+		ask("\nPress Enter to close...")
 	}
 }
 
 func exitErr(format string, a ...any) {
-	fmt.Printf("\nBŁĄD: "+format+"\n", a...)
+	fmt.Printf("\nERROR: "+format+"\n", a...)
 	pause()
 	os.Exit(1)
 }
@@ -70,7 +70,7 @@ func chooseFolder(exeDir string) string {
 	if p := pickFolderGUI(); p != "" {
 		return p
 	}
-	s := ask("Podaj ścieżkę do folderu z plikami APK (Enter = folder programu): ")
+	s := ask("Paste the APK folder path (Enter = program folder): ")
 	s = strings.Trim(s, `"'`)
 	if s == "" {
 		return exeDir
@@ -80,7 +80,7 @@ func chooseFolder(exeDir string) string {
 
 func main() {
 	setupConsole()
-	fmt.Printf("PlayLink Patcher %s — poprawki starych gier PlayLink dla Androida 15/16\n", version)
+	fmt.Printf("PlayLink Patcher %s — PlayLink compatibility fixes for Android 15, 16 and 17 (17 untested)\n", version)
 	fmt.Println(strings.Repeat("─", 72))
 
 	exe, _ := os.Executable()
@@ -95,7 +95,7 @@ func main() {
 	fmt.Printf("Folder: %s\n\n", abs)
 	ents, err := os.ReadDir(abs)
 	if err != nil {
-		exitErr("nie można otworzyć folderu: %v", err)
+		exitErr("Cannot open folder: %v", err)
 	}
 	var apks []string
 	for _, e := range ents {
@@ -105,11 +105,11 @@ func main() {
 	}
 	sort.Strings(apks)
 	if len(apks) == 0 {
-		exitErr("w tym folderze nie ma plików .apk")
+		exitErr("No APK files found in this folder.")
 	}
 
 	packs := loadPacks()
-	fmt.Printf("Analizuję %d plików APK…\n\n", len(apks))
+	fmt.Printf("Scanning APK files: %d\n\n", len(apks))
 	var todo []*apkPlan
 	for i, a := range apks {
 		p := analyzeAPK(a, packs)
@@ -117,7 +117,7 @@ func main() {
 		switch p.Status {
 		case stNeedsPatch:
 			for _, f := range p.fixList() {
-				fmt.Printf("    → do poprawienia: %s\n", f)
+				fmt.Printf("    → Fix: %s\n", f)
 			}
 			if p.Note != "" {
 				fmt.Printf("    ! %s\n", p.Note)
@@ -126,7 +126,7 @@ func main() {
 		case stNoChanges:
 			fmt.Printf("    ✓ %s\n", p.Note)
 		case stAlreadyPatched:
-			fmt.Printf("    ✓ %s, pomijam\n", p.Note)
+			fmt.Printf("    ✓ %s, skipping\n", p.Note)
 		case stOnly32bit:
 			fmt.Printf("    ✗ %s\n", p.Note)
 		case stError:
@@ -135,18 +135,18 @@ func main() {
 		fmt.Println()
 	}
 	if len(todo) == 0 {
-		fmt.Println("Nie ma nic do poprawienia.")
+		fmt.Println("Nie ma nic Fix.")
 		pause()
 		return
 	}
 
 	backup := filepath.Join(abs, "oryginalne_apk")
 	fmt.Println(strings.Repeat("─", 72))
-	fmt.Printf("Do poprawienia: %d %s.\n", len(todo), plural(len(todo), "plik", "pliki", "plików"))
-	fmt.Println("Poprawione wersje NADPISZĄ pliki pod tymi samymi nazwami.")
-	fmt.Printf("Oryginały zostaną przeniesione do podfolderu: %s\n", backup)
-	if a := strings.ToLower(ask("Kontynuować? [T/N]: ")); a != "t" && a != "tak" && a != "y" && a != "yes" {
-		fmt.Println("Przerwano, nic nie zostało zmienione.")
+	fmt.Printf("Files to patch: %d\n", len(todo))
+	fmt.Println("Patched APKs will REPLACE the files with the same names.")
+	fmt.Printf("Original APKs will be moved to: %s\n", backup)
+	if a := strings.ToLower(ask("Continue? [Y/N]: ")); a != "t" && a != "tak" && a != "y" && a != "yes" {
+		fmt.Println("Cancelled. No files were changed.")
 		pause()
 		return
 	}
@@ -154,17 +154,17 @@ func main() {
 	logPath := filepath.Join(abs, "playlink_patcher_log.txt")
 	logf, err := os.Create(logPath)
 	if err != nil {
-		exitErr("nie można utworzyć logu: %v", err)
+		exitErr("Cannot create log: %v", err)
 	}
 	defer logf.Close()
 	fmt.Fprintf(logf, "PlayLink Patcher %s, %s\njava: %s\n\n", version, time.Now().Format(time.RFC3339), tools.Java)
 
 	if err := os.MkdirAll(backup, 0o755); err != nil {
-		exitErr("nie można utworzyć folderu kopii: %v", err)
+		exitErr("Cannot create backup folder: %v", err)
 	}
 	tmpRoot, err := os.MkdirTemp("", "playlinkpatcher")
 	if err != nil {
-		exitErr("nie można utworzyć folderu tymczasowego: %v", err)
+		exitErr("Cannot create temporary folder: %v", err)
 	}
 	defer os.RemoveAll(tmpRoot)
 
@@ -189,7 +189,7 @@ func main() {
 		os.RemoveAll(work)
 		if err != nil {
 			failed++
-			fmt.Printf("    ✗ BŁĄD: %v\n", firstLine(err))
+			fmt.Printf("    ✗ ERROR: %v\n", firstLine(err))
 			fmt.Fprintf(logf, "ERROR: %v\n\n", err)
 			continue
 		}
@@ -197,23 +197,21 @@ func main() {
 		for _, w := range warns {
 			fmt.Printf("    ! %s\n", w)
 		}
-		fmt.Printf("    ✓ gotowe (%s)\n", time.Since(start).Round(time.Second))
+		fmt.Printf("    ✓ done (%s)\n", time.Since(start).Round(time.Second))
 		fmt.Fprintf(logf, "OK\n\n")
 	}
 
 	fmt.Println("\n" + strings.Repeat("─", 72))
-	fmt.Printf("Poprawiono: %d, błędy: %d.\n", ok, failed)
+	fmt.Printf("Patched: %d, failed: %d.\n", ok, failed)
 	if failed > 0 {
-		fmt.Printf("Szczegóły błędów: %s\n", logPath)
+		fmt.Printf("Error details: %s\n", logPath)
 	}
 	if ok > 0 {
 		fmt.Println(`
-Instalacja:
- • Jeśli na telefonie jest oryginalna wersja gry, najpierw ją odinstaluj
-   (poprawione APK mają inny podpis). Wersje z tego programu można później
-   instalować na siebie bez odinstalowywania.
- • Google Play Protect może pokazać „Zablokowano niebezpieczną aplikację” —
-   to tylko ostrzeżenie o starym targetSdk; wybierz „Zainstaluj mimo to”.`)
+Installation:
+ • Transfer the patched APK to your phone.
+ • If signatures differ, back up your data before uninstalling the original.
+   Uninstalling deletes local app data. Install the patched APK afterwards.`)
 	}
 	pause()
 }
@@ -224,14 +222,4 @@ func firstLine(err error) string {
 		return s[:i]
 	}
 	return s
-}
-
-func plural(n int, one, few, many string) string {
-	if n == 1 {
-		return one
-	}
-	if n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14) {
-		return few
-	}
-	return many
 }

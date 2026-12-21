@@ -3,10 +3,13 @@
 package main
 
 import (
+	"bufio"
 	_ "embed"
+	"fmt"
 	"os/exec"
 	"strings"
 	"syscall"
+	"time"
 )
 
 const isWindows = true
@@ -25,11 +28,39 @@ func hideWindow(cmd *exec.Cmd) {
 var folderScript string
 
 func pickFolderGUI() string {
-	cmd := exec.Command("powershell.exe", "-NoProfile", "-STA", "-Command", folderScript)
-	hideWindow(cmd)
-	out, err := cmd.Output()
+	fmt.Println("Opening the folder picker... If it fails, paste the path here when prompted.")
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-Command", folderScript)
+	// Hide only the extra console. SW_HIDE can also hide the first dialog.
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000}
+	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return ""
 	}
-	return strings.TrimSpace(string(out))
+	if err = cmd.Start(); err != nil {
+		fmt.Println("Cannot open folder picker:", err)
+		return ""
+	}
+	reader := bufio.NewReader(out)
+	ready := make(chan bool, 1)
+	go func() {
+		line, err := reader.ReadString('\n')
+		ready <- err == nil && strings.TrimSpace(line) == "READY"
+	}()
+	timer := time.NewTimer(12 * time.Second)
+	defer timer.Stop()
+	select {
+	case ok := <-ready:
+		if ok {
+			line, _ := reader.ReadString('\n')
+			if cmd.Wait() == nil {
+				return strings.TrimSpace(line)
+			}
+			return ""
+		}
+	case <-timer.C:
+	}
+	_ = cmd.Process.Kill()
+	_ = cmd.Wait()
+	fmt.Println("Folder picker unavailable. Use the console instead.")
+	return ""
 }
