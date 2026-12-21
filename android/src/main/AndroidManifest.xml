@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <queries>
+        <package android:name="com.playstation.knowledge"/>
+        <package android:name="com.playstation.kipdecades"/>
+        <package android:name="com.playstation.iwyk"/>
+        <package android:name="com.playstation.frantics"/>
+        <package android:name="com.napnokgames.chimparty"/>
+        <package android:name="com.melbot.melbitsworldplaylinkps4"/>
+        <package android:name="com.thumbfood.wordhunters"/>
+        <package android:name="com.superpunkgames.justdealwithit"/>
+        <package android:name="com.sony.singstar"/>
+        <package android:name="com.flavourworks.ericapairing"/>
+        <package android:name="com.playstation.hiddenagenda"/>
+        <package android:name="com.imaginati.potawar"/>
+    </queries>
+    <application android:label="PlayLink Patcher" android:allowBackup="false" android:largeHeap="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".Main" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".InstallResult" android:exported="false"/>
+    </application>
+</manifest>
