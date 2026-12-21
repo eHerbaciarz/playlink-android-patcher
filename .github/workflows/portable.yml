@@ -1,0 +1,61 @@
+name: Portable wizard
+on:
+  push:
+    branches: [windows-wizard]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          gofmt -w wizard.go main.go sys_windows.go sys_other.go
+          go vet ./...
+          GOOS=windows go vet ./...
+          bash build.sh
+          javac -encoding UTF-8 -cp dist/wizard.jar -d dist desktop/Smoke.java
+          xvfb-run -a dist/playlink-patcher-linux/runtime/bin/java -cp dist:dist/wizard.jar Smoke "$PWD/dist/playlink-patcher-linux/playlink-patcher"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayLink-Windows-Portable
+          path: dist/PlayLinkPatcher/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayLink-Linux-Portable
+          path: dist/PlayLinkPatcher-linux-x64.tar.gz
+  windows:
+    needs: portable
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlayLink-Windows-Portable
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - shell: pwsh
+        run: |
+          javac -encoding UTF-8 -cp app/tools/wizard.jar -d . desktop/Smoke.java
+          $exe=(Resolve-Path app/PlayLinkPatcher.exe).Path
+          $p=Start-Process -FilePath $exe -PassThru
+          try {
+            Start-Sleep 5
+            $child=Get-CimInstance Win32_Process -Filter "ParentProcessId = $($p.Id) AND Name = 'javaw.exe'" | Select-Object -First 1
+            if (!$child -or !(Get-Process -Id $child.ProcessId).MainWindowHandle) { throw 'No wizard window' }
+          } finally { if (!$p.HasExited) { $p.Kill($true) } }
+          app/runtime/bin/java.exe -cp ".;app/tools/wizard.jar" Smoke "$exe"

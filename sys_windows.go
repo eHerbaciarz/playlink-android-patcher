@@ -10,6 +10,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unsafe"
 )
 
 const isWindows = true
@@ -63,4 +64,10 @@ func pickFolderGUI() string {
 	_ = cmd.Wait()
 	fmt.Println("Folder picker unavailable. Use the console instead.")
 	return ""
+}
+
+func launchError(err error) {
+	title,_:=syscall.UTF16PtrFromString("PlayLink Patcher")
+	msg,_:=syscall.UTF16PtrFromString("Cannot open the wizard. Extract the entire ZIP including runtime and tools.\n"+err.Error())
+	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0,uintptr(unsafe.Pointer(msg)),uintptr(unsafe.Pointer(title)),16)
 }

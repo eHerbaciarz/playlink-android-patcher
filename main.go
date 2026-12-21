@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.1"
+const version = "1.2"
 
 //go:embed assets translations
 var embedded embed.FS
@@ -79,6 +79,18 @@ func chooseFolder(exeDir string) string {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--wizard" {
+		if err := wizard(); err != nil {
+			sendEvent("error", err.Error())
+			os.Exit(1)
+		}
+		return
+	}
+	if isWindows || (os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "") && (len(os.Args)<2 || os.Args[1]!="--cli") {
+		if err := launchWizard(); err != nil { launchError(err) }
+		return
+	}
+	if len(os.Args)>1 && os.Args[1]=="--cli" { os.Args=append(os.Args[:1],os.Args[2:]...) }
 	setupConsole()
 	fmt.Printf("PlayLink Patcher %s — PlayLink compatibility fixes for Android 15, 16 and 17 (17 untested)\n", version)
 	fmt.Println(strings.Repeat("─", 72))
@@ -135,7 +147,7 @@ func main() {
 		fmt.Println()
 	}
 	if len(todo) == 0 {
-		fmt.Println("Nie ma nic Fix.")
+		fmt.Println("Nothing to patch.")
 		pause()
 		return
 	}
