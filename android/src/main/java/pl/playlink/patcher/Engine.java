@@ -62,7 +62,7 @@ final class Engine {
     static String run(Context ctx, File[] sources, File dir) throws Exception {
         PackageManager pm = ctx.getPackageManager();
         PackageInfo info = pm.getPackageArchiveInfo(sources[0].getPath(),0);
-        if (info==null || !games.contains(info.packageName)) throw new IOException("Nieobsługiwana gra lub niepełny APK");
+        if (info==null || !games.contains(info.packageName)) throw new IOException(Lang.t("Unsupported game or incomplete APK","Nieobsługiwana gra lub niepełny APK"));
         List<String> changes = new ArrayList<>();
         boolean arm=false, nativeCode=false;
         ApkSigner.SignerConfig signer = key();
@@ -71,7 +71,7 @@ final class Engine {
             File unsigned = new File(dir,"unsigned.zip"), result = new File(dir,i+".apk");
             try (ZipFile zip = new ZipFile(sources[i]);
                  ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned)))) {
-                if (zip.getEntry(MARK)!=null || zip.getEntry(ALLOC)!=null) throw new IOException("Gra już poprawiona");
+                if (zip.getEntry(MARK)!=null || zip.getEntry(ALLOC)!=null) throw new IOException(Lang.t("Game already patched","Gra już poprawiona"));
                 boolean helper=false, alloc=false;
                 int next=2;
                 Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -88,7 +88,7 @@ final class Engine {
                         name.equals("AndroidManifest.xml")?3:0;
                     File replacement = null;
                     if (code || kind!=0) {
-                        if (e.getSize()>256L*1024*1024) throw new IOException("Za duży element APK");
+                        if (e.getSize()>256L*1024*1024) throw new IOException(Lang.t("APK entry too large","Za duży element APK"));
                         save(zip.getInputStream(e),tmp);
                         if (code) {
                             if (!name.equals("classes.dex")) next=Math.max(next,Integer.parseInt(name.substring(7,name.length()-4))+1);
@@ -99,7 +99,7 @@ final class Engine {
                             }
                         } else {
                             int status=transform(tmp.getPath(),kind);
-                            if (status<0) throw new IOException("Nie udało się poprawić "+name);
+                            if (status<0) throw new IOException(Lang.t("Could not patch ","Nie udało się poprawić ")+name);
                             if (status==1) {
                                 replacement=tmp;
                                 if (kind==1) alloc=true;
@@ -133,11 +133,11 @@ final class Engine {
             tmp.delete();
             dex.delete();
         }
-        if (nativeCode && !arm) throw new IOException("Brak bibliotek ARM64. Wybierz komplet zainstalowanych pakietów lub uniwersalny APK.");
-        if (changes.isEmpty()) throw new IOException("Nie znaleziono poprawek dla tej wersji");
+        if (nativeCode && !arm) throw new IOException(Lang.t("No ARM64 libraries. Select the installed game with all its parts or a standalone APK.","Brak bibliotek ARM64. Wybierz komplet zainstalowanych pakietów lub uniwersalny APK."));
+        if (changes.isEmpty()) throw new IOException(Lang.t("No fixes found for this version","Nie znaleziono poprawek dla tej wersji"));
         PackageInfo after=pm.getPackageArchiveInfo(new File(dir,"0.apk").getPath(),0);
         if (after==null || !info.packageName.equals(after.packageName) || after.applicationInfo.targetSdkVersion<24)
-            throw new IOException("Nieobsługiwana wersja manifestu");
+            throw new IOException(Lang.t("Unsupported manifest version","Nieobsługiwana wersja manifestu"));
         return info.packageName+"\n"+String.join(", ",changes);
     }
 }

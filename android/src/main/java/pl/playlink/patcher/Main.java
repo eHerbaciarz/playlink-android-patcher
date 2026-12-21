@@ -33,6 +33,7 @@ public class Main extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         prefs=getSharedPreferences("jobs",MODE_PRIVATE);
+        Lang.polish=prefs.getBoolean("polish",false);
         ScrollView scroll=new ScrollView(this);
         panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -48,19 +49,25 @@ public class Main extends Activity {
     void draw(){
         panel.removeAllViews();
         label("PlayLink Patcher",28);
+        if(!busy)button(Lang.polish ? "Język: Polski  →  English" : "Language: English  →  Polski",()->{
+            Lang.polish=!Lang.polish;
+            prefs.edit().putBoolean("polish",Lang.polish).apply();
+            message="";
+            draw();
+        });
         if(!message.isEmpty())label(message,16);
         if(busy)return;
-        button("Wybierz uniwersalny APK",()->startActivityForResult(
+        button(Lang.t("Choose a standalone APK","Wybierz uniwersalny APK"),()->startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),1));
         if(latest().isDirectory()){
-            label("Ostatnia poprawka",20);
+            label(Lang.t("Last patch","Ostatnia poprawka"),20);
             label(prefs.getString("summary",""),16);
-            button("Zainstaluj poprawioną wersję",()->install(false));
-            button("Zainstaluj oryginał",()->install(true));
-            button("Zapisz poprawkę",()->chooseExport(false));
-            button("Zapisz oryginał",()->chooseExport(true));
+            button(Lang.t("Install patched version","Zainstaluj poprawioną wersję"),()->install(false));
+            button(Lang.t("Install original","Zainstaluj oryginał"),()->install(true));
+            button(Lang.t("Save patched APK","Zapisz poprawkę"),()->chooseExport(false));
+            button(Lang.t("Save original","Zapisz oryginał"),()->chooseExport(true));
         }
-        label("Zainstalowane gry",20);
+        label(Lang.t("Installed games","Zainstalowane gry"),20);
         PackageManager pm=getPackageManager();
         int count=0;
         for(String id:Engine.games)try{
@@ -72,25 +79,25 @@ public class Main extends Activity {
             button(a.loadLabel(pm)+" • "+p.versionName+"  ("+files.size()+" APK)",()->prepare(files,null));
             count++;
         }catch(PackageManager.NameNotFoundException ignored){}
-        if(count==0)label("Nie wykryto obsługiwanych gier.",16);
-        label("Przetwarzanie offline. Zachowujemy tylko ostatni zestaw. Zapisz kopię przed kolejną poprawką. Kopia APK nie zawiera danych gry.",14);
+        if(count==0)label(Lang.t("No supported games found.","Nie wykryto obsługiwanych gier."),16);
+        label(Lang.t("Offline processing. Only the last set is kept. Export it before patching another game. APK backups do not include game data.","Przetwarzanie offline. Zachowujemy tylko ostatni zestaw. Zapisz kopię przed kolejną poprawką. Kopia APK nie zawiera danych gry."),14);
     }
 
     interface Task { String run() throws Exception; }
     void work(Task task){
-        busy=true; message="Przetwarzanie…"; draw();
+        busy=true; message=Lang.t("Processing…","Przetwarzanie…"); draw();
         queue.execute(()->{
             try{ message=task.run(); }
-            catch(Exception | LinkageError e){ message="Błąd: "+e; }
+            catch(Exception | LinkageError e){ message=Lang.t("Error: ","Błąd: ")+e; }
             runOnUiThread(()->{ busy=false; if(!isDestroyed())draw(); });
         });
     }
     void prepare(List<File> input,Uri uri){
-        new AlertDialog.Builder(this).setTitle("Przygotować poprawkę?")
-            .setMessage("Po sukcesie poprzedni zestaw zostanie zastąpiony. Zainstalowana gra pozostanie bez zmian.")
-            .setNegativeButton("Anuluj",null).setPositiveButton("Popraw", (dialog,which)->work(()->{
+        new AlertDialog.Builder(this).setTitle(Lang.t("Prepare patch?","Przygotować poprawkę?"))
+            .setMessage(Lang.t("A successful patch replaces your previous set. The installed game will stay unchanged.","Po sukcesie poprzedni zestaw zostanie zastąpiony. Zainstalowana gra pozostanie bez zmian."))
+            .setNegativeButton(Lang.t("Cancel","Anuluj"),null).setPositiveButton(Lang.t("Patch","Popraw"), (dialog,which)->work(()->{
                 File dir=new File(getFilesDir(),UUID.randomUUID().toString());
-                if(!dir.mkdir())throw new IOException("Brak katalogu roboczego");
+                if(!dir.mkdir())throw new IOException(Lang.t("Cannot create working directory","Brak katalogu roboczego"));
                 File old=latest();
                 try{
                     int n=uri!=null?1:input.size();
@@ -101,9 +108,9 @@ public class Main extends Activity {
                     }
                     String summary=Engine.run(this,source,dir);
                     if(!prefs.edit().putString("latest",dir.getName()).putString("summary",summary).putInt("count",n).commit())
-                        throw new IOException("Nie zapisano wyniku");
+                        throw new IOException(Lang.t("Could not save result","Nie zapisano wyniku"));
                     clearJob(old);
-                    return "Podpis zweryfikowany. Przed instalacją zapisz oryginał.";
+                    return Lang.t("Signature verified. Save the original before installation.","Podpis zweryfikowany. Przed instalacją zapisz oryginał.");
                 }finally{ if(!latest().equals(dir))clearJob(dir); }
             })).show();
     }
@@ -116,7 +123,7 @@ public class Main extends Activity {
         int n=prefs.getInt("count",1);
         String[] parts=new String[n];
         for(int i=0;i<n;i++)parts[i]=part(original,i).getName();
-        new AlertDialog.Builder(this).setTitle("Zapisz każdy APK zestawu").setItems(parts,(d,i)->{
+        new AlertDialog.Builder(this).setTitle(Lang.t("Save each APK in the set","Zapisz każdy APK zestawu")).setItems(parts,(d,i)->{
             export=part(original,i);
             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/vnd.android.package-archive")
                 .putExtra(Intent.EXTRA_TITLE,prefs.getString("summary","").split("\n")[0]+"-"+parts[i]),2);
@@ -131,7 +138,7 @@ public class Main extends Activity {
             try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
                 Engine.copy(new FileInputStream(export),out);
             }
-            return "Zapisano APK";
+            return Lang.t("APK saved","Zapisano APK");
         });
     }
     void install(boolean original){
@@ -139,9 +146,9 @@ public class Main extends Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
             return;
         }
-        new AlertDialog.Builder(this).setTitle("Instalacja gry")
-            .setMessage("Przy innym podpisie Android odrzuci aktualizację. Ręczne odinstalowanie gry usuwa jej dane. Po instalacji sprawdź uprawnienia gry, np. mikrofon.")
-            .setNegativeButton("Anuluj",null).setPositiveButton("Kontynuuj",(d,w)->work(()->{
+        new AlertDialog.Builder(this).setTitle(Lang.t("Install game","Instalacja gry"))
+            .setMessage(Lang.t("Android rejects updates with a different signature. Uninstalling the game deletes its data. Check permissions such as microphone access after installation.","Przy innym podpisie Android odrzuci aktualizację. Ręczne odinstalowanie gry usuwa jej dane. Po instalacji sprawdź uprawnienia gry, np. mikrofon."))
+            .setNegativeButton(Lang.t("Cancel","Anuluj"),null).setPositiveButton(Lang.t("Continue","Kontynuuj"),(d,w)->work(()->{
                 PackageInstaller pi=getPackageManager().getPackageInstaller();
                 int id=pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
                 try(PackageInstaller.Session session=pi.openSession(id)){
@@ -156,7 +163,7 @@ public class Main extends Activity {
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
                     session.commit(callback.getIntentSender());
                 }catch(Exception e){pi.abandonSession(id);throw e;}
-                return "Przekazano do instalatora Androida.";
+                return Lang.t("Sent to the Android installer.","Przekazano do instalatora Androida.");
             })).show();
     }
 }

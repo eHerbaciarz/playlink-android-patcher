@@ -10,6 +10,6 @@ final class Signing {
             .setMinSdkVersion(28).setV1SigningEnabled(false).setV2SigningEnabled(true)
             .setV3SigningEnabled(false).setV4SigningEnabled(false).build().sign();
         ApkVerifier.Result verified = new ApkVerifier.Builder(result).setMinCheckedPlatformVersion(28).build().verify();
-        if (!verified.isVerified()) throw new IOException("Podpis APK: "+verified.getErrors());
+        if (!verified.isVerified()) throw new IOException(Lang.t("APK signature: ","Podpis APK: ")+verified.getErrors());
     }
 }

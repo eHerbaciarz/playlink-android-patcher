@@ -21,7 +21,7 @@ final class Bridge {
         boolean found = false;
         for (ClassDef c : dex.getClasses()) {
             if (c.getType().startsWith("Lcom/mkfix/"))
-                throw new IOException("APK już poprawiony");
+                throw new IOException(Lang.t("APK already patched","APK już poprawiony"));
             if (c.getType().equals("Lbitter/jnibridge/JNIBridge$a;")) found = true;
         }
         if (!found) return false;
@@ -36,7 +36,7 @@ final class Bridge {
                             return m;
                         MutableMethodImplementation body = new MutableMethodImplementation(m.getImplementation());
                         int args = body.getRegisterCount()-1, method = args-1;
-                        if (args < 4 || args > 15) throw new IllegalArgumentException("Rejestry JNI");
+                        if (args < 4 || args > 15) throw new IllegalArgumentException(Lang.t("Invalid JNI registers","Rejestry JNI"));
                         Label original = body.newLabelForIndex(0);
                         body.addInstruction(0, new BuilderInstruction35c(Opcode.INVOKE_STATIC,
                             2, method,args,0,0,0,new ImmutableMethodReference(FIX,"fixMethod",Arrays.asList(METHOD,ARRAY),METHOD)));
@@ -57,7 +57,7 @@ final class Bridge {
         FileDataStore data = new FileDataStore(output);
         try { DexPool.writeTo(data,rewriter.getDexFileRewriter().rewrite(dex)); }
         finally { data.close(); }
-        if (!applied[0]) throw new IOException("Nieznana wersja JNIBridge");
+        if (!applied[0]) throw new IOException(Lang.t("Unknown JNIBridge version","Nieznana wersja JNIBridge"));
         return true;
     }
 }
