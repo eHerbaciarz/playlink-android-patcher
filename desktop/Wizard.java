@@ -121,8 +121,8 @@ public class Wizard extends JFrame {
         card.add(text(t("Patched copies go into a new subfolder. You choose which games to patch.",
             "Wybierzesz gry do poprawienia. Kopie trafią do nowego podfolderu."),14,MUTED));
         form.add(card);body.add(form);
-        caption.setText(t("Portable 1.2    •    Offline processing    •    No installation required",
-            "Wersja przenośna 1.2    •    Praca offline    •    Bez instalacji"));
+        caption.setText(t("Portable 1.2.1    •    Offline processing    •    No installation required",
+            "Wersja przenośna 1.2.1    •    Praca offline    •    Bez instalacji"));
         foot.add(button(t("Exit","Zamknij"),false,this::close));
         primary(t("Scan folder  →","Skanuj folder  →"),this::scan);
         SwingUtilities.invokeLater(()->path.requestFocusInWindow());

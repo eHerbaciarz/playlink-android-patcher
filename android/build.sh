@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p src/main/{assets,jniLibs/arm64-v8a} build/core
 cp ../assets/libmkal.so src/main/assets/
+cp ../LICENSE src/main/assets/PlayLinkPatcher-LICENSE.txt
 cp ../{elfpatch,translate,axml}.go ../translations/wordhunters_pl.json core/* build/core/
 (
  cd build/core

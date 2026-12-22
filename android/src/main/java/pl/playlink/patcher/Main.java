@@ -70,7 +70,7 @@ public class Main extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
         TextView heading=new TextView(this);
-        heading.setText("PlayLink Patcher   0.4");
+        heading.setText("PlayLink Patcher   0.4.1");
         heading.setTextSize(22);
         heading.setPadding(dp(16),dp(10),dp(16),0);
         root.addView(heading);

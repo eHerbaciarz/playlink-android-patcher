@@ -1,0 +1,122 @@
+name: Prepare Release 1.1 draft
+# Builds every package from this branch and stages a draft. Publishing stays manual.
+on:
+  push:
+    branches: [release-1.1]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          go vet ./...
+          GOOS=windows go vet ./...
+          bash build.sh
+          javac -encoding UTF-8 -cp dist/wizard.jar -d dist desktop/Smoke.java
+          xvfb-run -a dist/playlink-patcher-linux/runtime/bin/java -cp dist:dist/wizard.jar Smoke "$PWD/dist/playlink-patcher-linux/playlink-patcher"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-dir
+          path: dist/PlayLinkPatcher/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: |
+            dist/PlayLinkPatcher-win64.zip
+            dist/PlayLinkPatcher-linux-x64.tar.gz
+          if-no-files-found: error
+  windows:
+    needs: portable
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-dir
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - shell: pwsh
+        run: |
+          javac -encoding UTF-8 -cp app/tools/wizard.jar -d . desktop/Smoke.java
+          $exe=(Resolve-Path app/PlayLinkPatcher.exe).Path
+          $p=Start-Process -FilePath $exe -PassThru
+          try {
+            Start-Sleep 5
+            $child=Get-CimInstance Win32_Process -Filter "ParentProcessId = $($p.Id) AND Name = 'javaw.exe'" | Select-Object -First 1
+            if (!$child -or !(Get-Process -Id $child.ProcessId).MainWindowHandle) { throw 'No wizard window' }
+          } finally { if (!$p.HasExited) { $p.Kill($true) } }
+          app/runtime/bin/java.exe -cp ".;app/tools/wizard.jar" Smoke "$exe"
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          bash android/build.sh
+          mv android/build/outputs/apk/debug/*.apk app.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: app.apk
+          if-no-files-found: error
+  draft:
+    needs: [portable, windows, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop
+          path: in
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: in
+      - name: Check the license in every package and create a draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir bundles
+          mv in/PlayLinkPatcher-win64.zip bundles/PlayLinkPatcher-1.2.1-win64.zip
+          mv in/PlayLinkPatcher-linux-x64.tar.gz bundles/PlayLinkPatcher-1.2.1-linux-x64.tar.gz
+          mv in/app.apk bundles/PlayLinkPatcher-0.4.1-arm64.apk
+          unzip -tq bundles/*.zip
+          unzip -tq bundles/*.apk
+          unzip -p bundles/*.zip '*PlayLinkPatcher-LICENSE.txt' | cmp - LICENSE
+          tar -xOzf bundles/*.tar.gz --wildcards '*PlayLinkPatcher-LICENSE.txt' | cmp - LICENSE
+          unzip -p bundles/*.apk 'assets/PlayLinkPatcher-LICENSE.txt' | cmp - LICENSE
+          (cd bundles && sha256sum *.zip *.tar.gz *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create v1.1 --draft --target "$GITHUB_SHA" --title "Release 1.1" --notes-file docs/Release-1.1.md bundles/*

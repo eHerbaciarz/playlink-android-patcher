@@ -1,4 +1,4 @@
-# PlayLink Patcher 1.2 • Portable
+# PlayLink Patcher 1.2.1 • Portable
 
 Extract the entire archive. Open PlayLinkPatcher.exe on Windows or playlink-patcher on Linux. No installation required.
 Choose English or Polski, paste the APK folder, scan and select games. Find copies and patch.log in a new Patched-* folder.
