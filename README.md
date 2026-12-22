@@ -81,7 +81,7 @@ This project is and will always be free. If you'd like to buy me a tea:
 
 ## Licencje
 
-- Kod tego projektu: MIT (`LICENSE`).
+- Kod tego projektu: darmowy do własnego użytku. Rozpowszechnianie, przeróbki i użycie w innych projektach tylko za zgodą autora ([LICENSE](LICENSE)).
 - `native/mkalloc/dlmalloc.c`: dlmalloc 2.8.6, Doug Lea — domena publiczna (CC0).
 - Paczka binarna zawiera też: Eclipse Temurin JRE (GPLv2 + Classpath Exception),
   Apktool (Apache 2.0), uber-apk-signer (Apache 2.0). Licencje są w folderze `licenses\`.
