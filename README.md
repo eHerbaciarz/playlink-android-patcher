@@ -105,7 +105,7 @@ For Android, switch to `android-patcher` and follow the [Android build instructi
 
 ### License and support
 
-The patcher is free and licensed under [MIT](LICENSE). The desktop packages include third-party components with their own [licenses](licenses). This independent project is unaffiliated with Sony Interactive Entertainment or the game developers. If you like the project, you can [buy me a tea](https://ko-fi.com/eherbaciarz).
+The patcher is free for personal use. Redistribution, modified versions and use of the code in other projects require the author's permission. See [LICENSE](LICENSE). The desktop packages include third-party components with their own [licenses](licenses). This independent project is unaffiliated with Sony Interactive Entertainment or the game developers. If you like the project, you can [buy me a tea](https://ko-fi.com/eherbaciarz).
 
 ---
 
@@ -220,7 +220,7 @@ This project is and will always be free. If you'd like to buy me a tea:
 
 ### Licencje
 
-- Kod tego projektu: MIT (`LICENSE`).
+- Kod tego projektu: darmowy do własnego użytku. Rozpowszechnianie, przeróbki i użycie w innych projektach tylko za zgodą autora ([LICENSE](LICENSE)).
 - `native/mkalloc/dlmalloc.c`: dlmalloc 2.8.6, Doug Lea — domena publiczna (CC0).
 - Paczka binarna zawiera też: Eclipse Temurin JRE (GPLv2 + Classpath Exception),
   Apktool (Apache 2.0), uber-apk-signer (Apache 2.0). Licencje są w folderze `licenses\`.
